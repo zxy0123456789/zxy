@@ -241,6 +241,7 @@ input[type=number]{width:78px}
       </select>
       <label>更新间隔(秒)</label>
       <input id="intervalInput" type="number" min="10" max="180" value="60">
+      <span style="font-size:.75rem;color:#7a8aa0">范围 10–180 秒</span>
       <button id="rotateNowBtn" class="small-btn">立即更新</button>
     </div>
 
@@ -395,7 +396,7 @@ input[type=number]{width:78px}
       }
       if (waitPeer === p) waitPeer = null;
       activePeer = p;
-      setupConnection(c, false);
+      setupConnection(c);
     });
 
     p.on('error', function(err){
@@ -444,7 +445,7 @@ input[type=number]{width:78px}
       if (remain <= 0) {
         clearGrace();
         alert('对方离开超过 5 分钟，连接已关闭');
-        resetSession(false);
+        resetSession();
         return;
       }
       setStatus('等待重连 ' + formatRemain(remain), 'wait');
@@ -454,7 +455,7 @@ input[type=number]{width:78px}
     graceTimer = setTimeout(function(){
       clearGrace();
       alert('对方离开超过 5 分钟，连接已关闭');
-      resetSession(false);
+      resetSession();
     }, GRACE_MS);
   }
 
@@ -468,19 +469,15 @@ input[type=number]{width:78px}
     clearGrace();
   }
 
-  function resetSession(regenerateKey){
+  function resetSession(){
     cleanupConnection();
     messagesEl.innerHTML = '';
     msgInput.value = '';
     setStatus('未连接', '');
-    if (regenerateKey) {
-      rotateKey();
-    } else {
-      rotateKey();
-    }
+    rotateKey();
   }
 
-  function setupConnection(c, isDialer){
+  function setupConnection(c){
     conn = c;
 
     c.on('open', function(){
@@ -548,7 +545,7 @@ input[type=number]{width:78px}
       if (dialPeer !== dp) return;
       var c = dp.connect(PREFIX + targetKey, { reliable: true });
       activePeer = dp;
-      setupConnection(c, true);
+      setupConnection(c);
     });
 
     dp.on('error', function(err){
@@ -694,7 +691,7 @@ input[type=number]{width:78px}
   });
 
   disconnectBtn.addEventListener('click', function(){
-    resetSession(true);
+    resetSession();
     addSystem('已断开连接');
   });
 
