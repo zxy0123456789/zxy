@@ -86,32 +86,10 @@ body{
 .big-btn.primary:hover{background:#16314e}
 .big-icon{font-size:2rem;margin-bottom:8px}
 .big-sub{font-size:.75rem;opacity:.7;margin-top:4px}
-.qr-box{
-  margin:10px auto 12px;
-  text-align:center;
-}
-.qr-box img{
-  max-width:280px;
-  width:100%;
-  height:auto;
-  border:1px solid #e3ebf4;
-  border-radius:16px;
-  background:#fff;
-  padding:10px;
-}
-.qr-id{
-  text-align:center;
-  font-size:.82rem;
-  color:#5e6f88;
-  margin-bottom:12px;
-}
-.qr-id code{
-  font-family:'SF Mono',monospace;
-  background:#eef3f9;
-  padding:3px 8px;
-  border-radius:6px;
-  color:#1f3a5c;
-}
+.qr-box{margin:10px auto 12px;text-align:center}
+.qr-box img{max-width:280px;width:100%;height:auto;border:1px solid #e3ebf4;border-radius:16px;background:#fff;padding:10px}
+.qr-id{text-align:center;font-size:.82rem;color:#5e6f88;margin-bottom:12px}
+.qr-id code{font-family:'SF Mono',monospace;background:#eef3f9;padding:3px 8px;border-radius:6px;color:#1f3a5c}
 .scan-box{
   width:100%;
   max-width:340px;
@@ -135,11 +113,7 @@ body{
   font-family:inherit;
 }
 .small-btn:hover{background:#e2ebf5}
-.small-btn.primary{
-  background:#1e3a5f;
-  color:#fff;
-  border-color:#1e3a5f;
-}
+.small-btn.primary{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
 .small-btn.primary:hover{background:#16314e}
 .chat-view{padding:0}
 .chat-info{
@@ -170,71 +144,24 @@ body{
   word-wrap:break-word;
   word-break:break-word;
 }
-.msg.mine{
-  align-self:flex-end;
-  background:#1e3a5f;
-  color:#fff;
-  border-bottom-right-radius:4px;
-}
-.msg.other{
-  align-self:flex-start;
-  background:#fff;
-  color:#0b1e33;
-  border:1px solid #e3ebf4;
-  border-bottom-left-radius:4px;
-}
-.msg.system{
-  align-self:center;
-  background:transparent;
-  color:#8996a8;
-  font-size:.78rem;
-  padding:3px 9px;
-  max-width:92%;
-  text-align:center;
-}
-.file-card{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-width:190px;
-}
+.msg.mine{align-self:flex-end;background:#1e3a5f;color:#fff;border-bottom-right-radius:4px}
+.msg.other{align-self:flex-start;background:#fff;color:#0b1e33;border:1px solid #e3ebf4;border-bottom-left-radius:4px}
+.msg.system{align-self:center;background:transparent;color:#8996a8;font-size:.78rem;padding:3px 9px;max-width:92%;text-align:center}
+.file-card{display:flex;align-items:center;gap:10px;min-width:190px}
 .file-icon{font-size:1.4rem}
 .file-body{flex:1;min-width:0}
 .file-name{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file-info{font-size:.72rem;opacity:.75;margin-top:3px}
-.file-progress{
-  height:4px;
-  background:rgba(255,255,255,.25);
-  border-radius:2px;
-  margin-top:6px;
-  overflow:hidden;
-}
+.file-progress{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:6px;overflow:hidden}
 .msg.other .file-progress{background:#e3ebf4}
-.file-progress-fill{
-  height:100%;
-  width:0;
-  background:currentColor;
-  border-radius:2px;
-  transition:width .15s;
-}
+.file-progress-fill{height:100%;width:0;background:currentColor;border-radius:2px;transition:width .15s}
 .msg.mine .file-progress-fill{background:#fff}
 .msg.other .file-progress-fill{background:#3f7eb6}
 .msg.downloadable{cursor:pointer}
 .msg.downloadable:hover{filter:brightness(.97)}
-.send-zone{
-  padding:12px 14px;
-  border-top:1px solid #e3ebf4;
-  background:#fff;
-}
-.send-zone.dragover{
-  background:#eef6ff;
-  border-top-color:#3f7eb6;
-}
-.send-row{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
+.send-zone{padding:12px 14px;border-top:1px solid #e3ebf4;background:#fff}
+.send-zone.dragover{background:#eef6ff;border-top-color:#3f7eb6}
+.send-row{display:flex;align-items:center;gap:10px}
 .pick-btn{
   flex:1;
   padding:13px 16px;
@@ -250,12 +177,7 @@ body{
   transition:.15s;
 }
 .pick-btn:hover{background:#eef6ff;border-color:#3f7eb6}
-.drag-hint{
-  font-size:.74rem;
-  color:#8996a8;
-  text-align:center;
-  margin-top:8px;
-}
+.drag-hint{font-size:.74rem;color:#8996a8;text-align:center;margin-top:8px}
 @media(max-width:480px){
   body{padding:0}
   .card{border-radius:0;height:100vh;max-height:none}
@@ -306,7 +228,7 @@ body{
 
   <div id="chatView" class="view chat-view" hidden>
     <div class="chat-info">
-      <span>已连接，可互传文件（单文件上限 1GB）</span>
+      <span>已连接，可互传文件（单文件上限 1GB，流式分块 + 自动重试）</span>
       <button id="disconnectBtn" class="small-btn">断开</button>
     </div>
     <div class="messages" id="messages"></div>
@@ -326,15 +248,22 @@ body{
 <script>
 (function(){
   var CHUNK_SIZE = 32 * 1024;
+  var WINDOW_SIZE = 16;
+  var ACK_TIMEOUT = 3000;
+  var MAX_RETRY = 5;
   var MAX_FILE_SIZE = 1024 * 1024 * 1024;
 
   var peer = null;
   var conn = null;
-  var mode = null;
   var isConnected = false;
   var scanner = null;
   var incomingFiles = {};
   var blobUrls = [];
+
+  var activeUpload = null;
+  var uploadQueue = [];
+  var uploadBusy = false;
+  var pumpChain = Promise.resolve();
 
   var connStatus = document.getElementById('connStatus');
   var startView = document.getElementById('startView');
@@ -435,6 +364,7 @@ body{
 
   function finishFileSend(card){
     card.fillEl.style.width = '100%';
+    card.label = '已发送';
     card.infoEl.textContent = card.sizeText + ' · 已发送';
     card.progressWrap.style.display = 'none';
   }
@@ -472,71 +402,181 @@ body{
     return bytes;
   }
 
-  async function sendFile(file){
-    if (!isConnected || !conn) return;
+  function failUpload(up, reason){
+    if (!up || up.failed) return;
+    up.failed = true;
+    up.inFlight.forEach(function(item){ clearTimeout(item.timer); });
+    up.inFlight.clear();
+    up.card.infoEl.textContent = up.card.sizeText + ' · 失败：' + reason;
+    up.card.progressWrap.style.display = 'none';
+    up.card.wrap.style.opacity = '0.65';
+    addLog('发送失败：' + reason);
+    if (up.resolve) up.resolve();
+    if (activeUpload === up) activeUpload = null;
+  }
+
+  function checkUploadDone(up){
+    if (!up || up.failed) return;
+    if (up.completed === up.totalChunks && up.inFlight.size === 0 && up.nextSeq >= up.totalChunks) {
+      try { if (conn && isConnected) conn.send({ type: 'file-end', id: up.id }); } catch(e){}
+      finishFileSend(up.card);
+      if (up.resolve) up.resolve();
+      if (activeUpload === up) activeUpload = null;
+    }
+  }
+
+  function onChunkTimeout(seq){
+    var up = activeUpload;
+    if (!up) return;
+    var item = up.inFlight.get(seq);
+    if (!item) return;
+    if (item.retry >= MAX_RETRY) {
+      clearTimeout(item.timer);
+      up.inFlight.delete(seq);
+      failUpload(up, '网络卡顿，重试 ' + MAX_RETRY + ' 次仍失败');
+      return;
+    }
+    item.retry++;
+    up.card.label = '重试中(' + item.retry + ')';
+    updateFileProgress(up.card, up.completed, up.totalChunks);
+    try {
+      if (conn && isConnected) {
+        conn.send({ type: 'file-chunk', id: up.id, seq: seq, data: item.b64 });
+      }
+    } catch(e) {}
+    item.timer = setTimeout(function(){ onChunkTimeout(seq); }, ACK_TIMEOUT * (item.retry + 1));
+  }
+
+  function onChunkAck(id, seq){
+    var up = activeUpload;
+    if (!up || up.id !== id) return;
+    var item = up.inFlight.get(seq);
+    if (!item) return;
+    clearTimeout(item.timer);
+    up.inFlight.delete(seq);
+    up.completed++;
+    up.card.label = '发送中';
+    updateFileProgress(up.card, up.completed, up.totalChunks);
+    checkUploadDone(up);
+    schedulePump();
+  }
+
+  function schedulePump(){
+    pumpChain = pumpChain.then(function(){
+      return doPump();
+    }).catch(function(e){
+      if (activeUpload) failUpload(activeUpload, e && e.message ? e.message : String(e));
+    });
+  }
+
+  async function doPump(){
+    var up = activeUpload;
+    if (!up || up.failed) return;
+    while (up.inFlight.size < WINDOW_SIZE && up.nextSeq < up.totalChunks) {
+      if (!conn || !isConnected) {
+        failUpload(up, '连接已断开');
+        return;
+      }
+      var seq = up.nextSeq++;
+      var start = seq * CHUNK_SIZE;
+      var end = Math.min(start + CHUNK_SIZE, up.file.size);
+      var buf;
+      try {
+        buf = await up.file.slice(start, end).arrayBuffer();
+      } catch(e) {
+        failUpload(up, '读取文件失败：' + e.message);
+        return;
+      }
+      if (activeUpload !== up || up.failed) return;
+      var b64 = bytesToBase64(new Uint8Array(buf));
+      var item = {
+        b64: b64,
+        retry: 0,
+        timer: setTimeout((function(s){ return function(){ onChunkTimeout(s); }; })(seq), ACK_TIMEOUT)
+      };
+      up.inFlight.set(seq, item);
+      try {
+        conn.send({ type: 'file-chunk', id: up.id, seq: seq, data: b64 });
+      } catch(e) {
+        clearTimeout(item.timer);
+        up.inFlight.delete(seq);
+        failUpload(up, '发送失败：' + e.message);
+        return;
+      }
+    }
+    checkUploadDone(up);
+  }
+
+  function startUpload(file){
+    return new Promise(function(resolve){
+      var id = randomId(10);
+      var totalChunks = Math.ceil(file.size / CHUNK_SIZE) || 1;
+      var card = addFileCard(file.name, file.size, 'sending', true);
+      var up = {
+        id: id,
+        file: file,
+        card: card,
+        totalChunks: totalChunks,
+        nextSeq: 0,
+        completed: 0,
+        inFlight: new Map(),
+        failed: false,
+        resolve: resolve
+      };
+      activeUpload = up;
+
+      try {
+        conn.send({
+          type: 'file-start',
+          id: id,
+          name: file.name,
+          size: file.size,
+          mime: file.type || 'application/octet-stream',
+          totalChunks: totalChunks,
+          chunkSize: CHUNK_SIZE
+        });
+      } catch(e) {
+        failUpload(up, '发送文件失败：' + e.message);
+        return;
+      }
+      schedulePump();
+    });
+  }
+
+  function enqueueFile(file){
     if (file.size > MAX_FILE_SIZE) {
       addLog('文件「' + file.name + '」超过 1GB，已跳过');
       return;
     }
-    var id = randomId(10);
-    var buf;
-    try {
-      buf = await file.arrayBuffer();
-    } catch(e) {
-      addLog('读取文件失败：' + e.message);
+    if (file.size === 0) {
+      addLog('文件「' + file.name + '」为空，已跳过');
       return;
     }
-    var bytes = new Uint8Array(buf);
-    var totalChunks = Math.ceil(bytes.length / CHUNK_SIZE) || 1;
-    var card = addFileCard(file.name, file.size, 'sending', true);
+    uploadQueue.push(file);
+    processQueue();
+  }
 
-    try {
-      conn.send({
-        type: 'file-start',
-        id: id,
-        name: file.name,
-        size: bytes.length,
-        mime: file.type || 'application/octet-stream',
-        totalChunks: totalChunks
-      });
-    } catch(e) {
-      addLog('发送文件失败：' + e.message);
+  function processQueue(){
+    if (uploadBusy || uploadQueue.length === 0) return;
+    if (!isConnected) {
+      uploadQueue = [];
       return;
     }
-
-    for (var i = 0; i < totalChunks; i++) {
-      var start = i * CHUNK_SIZE;
-      var end = Math.min(start + CHUNK_SIZE, bytes.length);
-      var chunk = bytes.subarray(start, end);
-      try {
-        conn.send({
-          type: 'file-chunk',
-          id: id,
-          seq: i,
-          data: bytesToBase64(chunk)
-        });
-      } catch(e) {
-        addLog('发送中断：' + e.message);
-        return;
-      }
-      updateFileProgress(card, i + 1, totalChunks);
-      if (i % 5 === 0) {
-        await new Promise(function(r){ setTimeout(r, 0); });
-      }
-      if (!isConnected) {
-        addLog('连接已断开，文件传输中断');
-        return;
-      }
-    }
-
-    try {
-      conn.send({ type: 'file-end', id: id });
-    } catch(e) {}
-    finishFileSend(card);
+    uploadBusy = true;
+    var f = uploadQueue.shift();
+    startUpload(f).then(function(){
+      uploadBusy = false;
+      if (uploadQueue.length > 0 && isConnected) processQueue();
+    });
   }
 
   function handleData(msg){
     if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'chunk-ack') {
+      onChunkAck(msg.id, msg.seq);
+      return;
+    }
 
     if (msg.type === 'file-start') {
       var card = addFileCard(msg.name, msg.size, 'receiving', false);
@@ -545,7 +585,7 @@ body{
         size: msg.size,
         mime: msg.mime,
         totalChunks: msg.totalChunks,
-        chunks: new Array(msg.totalChunks),
+        parts: new Array(msg.totalChunks),
         received: 0,
         card: card
       };
@@ -555,14 +595,19 @@ body{
     if (msg.type === 'file-chunk') {
       var f = incomingFiles[msg.id];
       if (!f) return;
-      try {
-        f.chunks[msg.seq] = base64ToBytes(msg.data);
-      } catch(e) {
-        console.error('chunk decode error', e);
-        return;
+      var seq = msg.seq;
+      if (!f.parts[seq]) {
+        try {
+          f.parts[seq] = base64ToBytes(msg.data);
+        } catch(e) {
+          return;
+        }
+        f.received++;
+        updateFileProgress(f.card, f.received, f.totalChunks);
       }
-      f.received++;
-      updateFileProgress(f.card, f.received, f.totalChunks);
+      try {
+        if (conn && isConnected) conn.send({ type: 'chunk-ack', id: msg.id, seq: seq });
+      } catch(e) {}
       return;
     }
 
@@ -570,21 +615,8 @@ body{
       var f2 = incomingFiles[msg.id];
       if (!f2) return;
       delete incomingFiles[msg.id];
-
-      var totalLen = 0;
-      var i;
-      for (i = 0; i < f2.chunks.length; i++) {
-        if (f2.chunks[i]) totalLen += f2.chunks[i].length;
-      }
-      var combined = new Uint8Array(totalLen);
-      var offset = 0;
-      for (i = 0; i < f2.chunks.length; i++) {
-        if (f2.chunks[i]) {
-          combined.set(f2.chunks[i], offset);
-          offset += f2.chunks[i].length;
-        }
-      }
-      var blob = new Blob([combined], { type: f2.mime });
+      var parts = f2.parts.filter(function(p){ return p; });
+      var blob = new Blob(parts, { type: f2.mime });
       var url = URL.createObjectURL(blob);
       blobUrls.push(url);
       finishFileReceive(f2.card, f2.name, url);
@@ -607,6 +639,11 @@ body{
       isConnected = false;
       setStatus('已断开', 'warn');
       addLog('连接已断开');
+      if (activeUpload) {
+        failUpload(activeUpload, '连接已断开');
+      }
+      uploadQueue = [];
+      uploadBusy = false;
     });
 
     conn.on('error', function(err){
@@ -615,11 +652,9 @@ body{
   }
 
   function startHost(){
-    mode = 'host';
     var peerId = 'drop-' + randomId(20);
     var qrContent = 'DROP:' + peerId;
     setStatus('初始化…', 'wait');
-
     if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
 
     peer = new Peer(peerId, {
@@ -673,16 +708,13 @@ body{
   }
 
   function startClientScan(){
-    mode = 'client';
     showView('client');
     setStatus('扫描中…', 'wait');
-
     if (!window.Html5Qrcode) {
       setStatus('扫码库未加载', 'err');
       return;
     }
     if (scanner) return;
-
     scanner = new Html5Qrcode('scanBox');
     scanner.start(
       { facingMode: 'environment' },
@@ -718,8 +750,7 @@ body{
       setStatus('无效二维码', 'err');
       return;
     }
-    var peerId = text.slice(5);
-    connectToPeer(peerId);
+    connectToPeer(text.slice(5));
   }
 
   function connectToPeer(peerId){
@@ -761,6 +792,14 @@ body{
     if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
     isConnected = false;
     incomingFiles = {};
+    if (activeUpload) {
+      activeUpload.inFlight.forEach(function(item){ clearTimeout(item.timer); });
+      activeUpload.inFlight.clear();
+      if (activeUpload.resolve) activeUpload.resolve();
+      activeUpload = null;
+    }
+    uploadQueue = [];
+    uploadBusy = false;
     for (var i = 0; i < blobUrls.length; i++) {
       try { URL.revokeObjectURL(blobUrls[i]); } catch(e){}
     }
@@ -792,7 +831,7 @@ body{
     var files = Array.prototype.slice.call(fileInput.files || []);
     fileInput.value = '';
     if (!files.length) return;
-    files.forEach(function(f){ sendFile(f); });
+    files.forEach(function(f){ enqueueFile(f); });
   });
 
   ['dragenter', 'dragover'].forEach(function(evt){
@@ -812,7 +851,7 @@ body{
   sendZone.addEventListener('drop', function(e){
     if (!isConnected) return;
     var files = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
-    files.forEach(function(f){ sendFile(f); });
+    files.forEach(function(f){ enqueueFile(f); });
   });
 
   disconnectBtn.addEventListener('click', function(){
