@@ -128,6 +128,10 @@ input[type=number]{width:78px}
 .status.wait{background:#fff5d8;color:#9a6b1a}
 .status.warn{background:#ffe9d1;color:#9a5c1a}
 .status.err{background:#ffe0e0;color:#a63b3b}
+.qr-box{margin-top:10px;text-align:center}
+.qr-box img{max-width:180px;width:100%;height:auto;border:1px solid #e3ebf4;border-radius:12px;background:#fff;padding:6px}
+.scan-wrap{margin-top:8px}
+.scan-area{width:100%;max-width:320px;height:220px;margin:0 auto 8px;border:1px solid #d0dceb;border-radius:12px;overflow:hidden;background:#000}
 .messages{
   flex:1;
   overflow-y:auto;
@@ -225,12 +229,14 @@ input[type=number]{width:78px}
       <label>我的密钥</label>
       <input id="myKeyInput" class="key-input" type="text" readonly>
       <button id="copyKeyBtn" class="small-btn">复制</button>
+      <button id="myKeyQrBtn" class="small-btn">二维码</button>
     </div>
     <div class="key-meta">
       <span>倒计时：<b id="keyCountdown">--</b></span>
       <span>长度：<b id="keyLenLabel">16</b> 位</span>
       <span>更新间隔：<b id="intervalLabel">60</b> 秒</span>
     </div>
+    <div id="myKeyQr" class="qr-box" hidden></div>
 
     <div class="row">
       <label>长度</label>
@@ -250,6 +256,11 @@ input[type=number]{width:78px}
       <input id="peerKeyInput" class="key-input" type="text" placeholder="输入对方的当前密钥" autocomplete="off">
       <button id="connectBtn" class="small-btn primary">连接</button>
       <button id="disconnectBtn" class="small-btn">断开</button>
+      <button id="scanPeerBtn" class="small-btn">扫码</button>
+    </div>
+    <div id="scanWrap" class="scan-wrap" hidden>
+      <div id="scanArea" class="scan-area"></div>
+      <button id="scanStopBtn" class="small-btn">停止扫码</button>
     </div>
   </div>
 
@@ -261,19 +272,28 @@ input[type=number]{width:78px}
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function(){
   var KEY_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  var PREFIX = 'whlt-';
+  var ID_PREFIX = 'whlt-';
   var GRACE_MS = 5 * 60 * 1000;
+  var OLD_KEY_KEEP_MS = 15000;
+  var HEARTBEAT_MS = 10000;
+  var HEARTBEAT_TIMEOUT_MS = 35000;
 
   var keyLen = 16;
   var rotateInterval = 60;
   var myKey = '';
+  var myPeerId = '';
   var nextRotateAt = 0;
+  var rotateToken = 0;
 
   var waitPeer = null;
+  var oldWaitPeer = null;
+  var oldWaitTimer = null;
   var activePeer = null;
   var dialPeer = null;
   var conn = null;
@@ -282,12 +302,20 @@ input[type=number]{width:78px}
 
   var pendingMessages = [];
   var keyTickTimer = null;
+  var heartbeatTimer = null;
+  var lastPongAt = 0;
   var graceTimer = null;
   var graceCountdownTimer = null;
   var graceEndAt = 0;
 
+  var myKeyQrVisible = false;
+  var scanner = null;
+  var scanning = false;
+
   var myKeyInput = document.getElementById('myKeyInput');
   var copyKeyBtn = document.getElementById('copyKeyBtn');
+  var myKeyQrBtn = document.getElementById('myKeyQrBtn');
+  var myKeyQr = document.getElementById('myKeyQr');
   var keyCountdown = document.getElementById('keyCountdown');
   var keyLenLabel = document.getElementById('keyLenLabel');
   var intervalLabel = document.getElementById('intervalLabel');
@@ -297,6 +325,10 @@ input[type=number]{width:78px}
   var peerKeyInput = document.getElementById('peerKeyInput');
   var connectBtn = document.getElementById('connectBtn');
   var disconnectBtn = document.getElementById('disconnectBtn');
+  var scanPeerBtn = document.getElementById('scanPeerBtn');
+  var scanWrap = document.getElementById('scanWrap');
+  var scanArea = document.getElementById('scanArea');
+  var scanStopBtn = document.getElementById('scanStopBtn');
   var connStatus = document.getElementById('connStatus');
   var messagesEl = document.getElementById('messages');
   var msgInput = document.getElementById('msgInput');
@@ -325,6 +357,41 @@ input[type=number]{width:78px}
     return k.length === 8 || k.length === 16 || k.length === 32;
   }
 
+  function fnvHash(str){
+    var h1 = 0x811c9dc5;
+    var h2 = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 ^= (c + i);
+      h2 = Math.imul(h2, 0x01000193) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function hashKey(key){
+    return new Promise(function(resolve){
+      var str = 'whlt-salt:' + key;
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        try {
+          var enc = new TextEncoder().encode(str);
+          window.crypto.subtle.digest('SHA-256', enc).then(function(buf){
+            var arr = Array.from(new Uint8Array(buf));
+            var hex = arr.map(function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+            resolve(ID_PREFIX + hex.slice(0, 32));
+          }).catch(function(){
+            resolve(ID_PREFIX + fnvHash(str));
+          });
+        } catch(e) {
+          resolve(ID_PREFIX + fnvHash(str));
+        }
+      } else {
+        resolve(ID_PREFIX + fnvHash(str));
+      }
+    });
+  }
+
   function setStatus(text, type){
     connStatus.textContent = text;
     connStatus.className = 'status' + (type ? ' ' + type : '');
@@ -351,6 +418,69 @@ input[type=number]{width:78px}
     scrollBottom();
   }
 
+  function renderQrTo(container, text){
+    if (!window.qrcode) { alert('二维码库未加载'); return; }
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      container.innerHTML = qr.createImgTag(4, 8);
+    } catch(e) {
+      container.innerHTML = '';
+      alert('二维码生成失败：' + e.message);
+    }
+  }
+
+  function renderMyKeyQr(){
+    if (!myKeyQrVisible) { myKeyQr.innerHTML = ''; return; }
+    if (!myKey) return;
+    renderQrTo(myKeyQr, myKey);
+  }
+
+  function startScan(){
+    if (!window.Html5Qrcode) { alert('扫码库未加载'); return; }
+    if (scanning) return;
+    scanWrap.hidden = false;
+    scanning = true;
+    scanner = new Html5Qrcode('scanArea');
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      function(decodedText){
+        peerKeyInput.value = decodedText.trim();
+        addSystem('已扫描对方密钥，点击连接');
+        stopScan();
+      },
+      function(err){ /* ignore scan errors */ }
+    ).catch(function(err){
+      addSystem('摄像头启动失败：' + err);
+      scanning = false;
+      scanWrap.hidden = true;
+      scanner = null;
+    });
+  }
+
+  function stopScan(){
+    if (!scanner) {
+      scanning = false;
+      scanWrap.hidden = true;
+      return;
+    }
+    var s = scanner;
+    scanner = null;
+    scanning = false;
+    scanWrap.hidden = true;
+    try {
+      s.stop().then(function(){
+        try { s.clear(); } catch(e){}
+      }).catch(function(){
+        try { s.clear(); } catch(e){}
+      });
+    } catch(e) {
+      try { s.clear(); } catch(e2){}
+    }
+  }
+
   function updateKeyMeta(){
     keyLenLabel.textContent = String(keyLen);
     intervalLabel.textContent = String(rotateInterval);
@@ -363,17 +493,18 @@ input[type=number]{width:78px}
     keyCountdown.textContent = Math.ceil(remain / 1000) + ' 秒';
   }
 
-  function destroyWaitPeer(){
-    if (waitPeer) {
-      try { waitPeer.destroy(); } catch(e){}
-      waitPeer = null;
-    }
+  function destroyPeer(p){
+    if (p) { try { p.destroy(); } catch(e){} }
   }
 
-  function createWaitPeer(){
-    destroyWaitPeer();
-    var id = PREFIX + myKey;
-    var p = new Peer(id, {
+  function destroyWaitPeers(){
+    if (waitPeer) { destroyPeer(waitPeer); waitPeer = null; }
+    if (oldWaitPeer) { destroyPeer(oldWaitPeer); oldWaitPeer = null; }
+    if (oldWaitTimer) { clearTimeout(oldWaitTimer); oldWaitTimer = null; }
+  }
+
+  function createWaitPeer(peerId){
+    var p = new Peer(peerId, {
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
@@ -390,12 +521,10 @@ input[type=number]{width:78px}
     });
 
     p.on('connection', function(c){
-      if (conn) {
-        try { c.close(); } catch(e){}
-        return;
-      }
-      if (waitPeer === p) waitPeer = null;
+      if (conn) { try { c.close(); } catch(e){} return; }
+      destroyWaitPeers();
       activePeer = p;
+      waitPeer = null;
       setupConnection(c);
     });
 
@@ -404,9 +533,7 @@ input[type=number]{width:78px}
       if (err.type === 'unavailable-id') {
         setTimeout(function(){
           if (waitPeer === p) {
-            myKey = randomKey(keyLen);
-            myKeyInput.value = myKey;
-            createWaitPeer();
+            rotateKey();
           }
         }, 0);
       } else if (err.type === 'network' || err.type === 'server-error') {
@@ -416,11 +543,32 @@ input[type=number]{width:78px}
   }
 
   function rotateKey(){
+    var token = ++rotateToken;
     myKey = randomKey(keyLen);
     myKeyInput.value = myKey;
     nextRotateAt = Date.now() + rotateInterval * 1000;
-    createWaitPeer();
     updateKeyCountdown();
+    renderMyKeyQr();
+
+    if (waitPeer) {
+      var old = waitPeer;
+      waitPeer = null;
+      if (oldWaitTimer) clearTimeout(oldWaitTimer);
+      if (oldWaitPeer && oldWaitPeer !== old) destroyPeer(oldWaitPeer);
+      oldWaitPeer = old;
+      oldWaitTimer = setTimeout(function(){
+        if (oldWaitPeer === old) {
+          destroyPeer(old);
+          oldWaitPeer = null;
+        }
+      }, OLD_KEY_KEEP_MS);
+    }
+
+    hashKey(myKey).then(function(peerId){
+      if (token !== rotateToken) return;
+      myPeerId = peerId;
+      createWaitPeer(peerId);
+    });
   }
 
   function clearGrace(){
@@ -459,10 +607,30 @@ input[type=number]{width:78px}
     }, GRACE_MS);
   }
 
+  function stopHeartbeat(){
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  }
+
+  function startHeartbeat(){
+    stopHeartbeat();
+    lastPongAt = Date.now();
+    heartbeatTimer = setInterval(function(){
+      if (!conn || !isConnected) { stopHeartbeat(); return; }
+      var now = Date.now();
+      if (now - lastPongAt > HEARTBEAT_TIMEOUT_MS) {
+        stopHeartbeat();
+        try { conn.close(); } catch(e){}
+        return;
+      }
+      try { conn.send({ type: 'ping', t: now }); } catch(e){}
+    }, HEARTBEAT_MS);
+  }
+
   function cleanupConnection(){
+    stopHeartbeat();
     if (conn) { try { conn.close(); } catch(e){} conn = null; }
-    if (activePeer) { try { activePeer.destroy(); } catch(e){} activePeer = null; }
-    if (dialPeer) { try { dialPeer.destroy(); } catch(e){} dialPeer = null; }
+    if (activePeer) { destroyPeer(activePeer); activePeer = null; }
+    if (dialPeer) { destroyPeer(dialPeer); dialPeer = null; }
     isConnected = false;
     everConnected = false;
     pendingMessages = [];
@@ -489,11 +657,26 @@ input[type=number]{width:78px}
       addSystem('已连接对方');
       rotateKey();
       flushPending();
+      startHeartbeat();
       msgInput.focus();
     });
 
     c.on('data', function(data){
-      if (data && typeof data.text === 'string') {
+      if (!data) return;
+      if (data.type === 'ping') {
+        lastPongAt = Date.now();
+        try { c.send({ type: 'pong', t: data.t }); } catch(e){}
+        return;
+      }
+      if (data.type === 'pong') {
+        lastPongAt = Date.now();
+        return;
+      }
+      if (data.type === 'bye') {
+        try { c.close(); } catch(e){}
+        return;
+      }
+      if (typeof data.text === 'string') {
         addMessage(data.text, false);
       }
     });
@@ -502,8 +685,9 @@ input[type=number]{width:78px}
       if (conn !== c) return;
       conn = null;
       isConnected = false;
-      if (activePeer) { try { activePeer.destroy(); } catch(e){} activePeer = null; }
-      if (dialPeer) { try { dialPeer.destroy(); } catch(e){} dialPeer = null; }
+      stopHeartbeat();
+      if (activePeer) { destroyPeer(activePeer); activePeer = null; }
+      if (dialPeer) { destroyPeer(dialPeer); dialPeer = null; }
       if (everConnected) {
         startGrace();
       } else {
@@ -526,39 +710,39 @@ input[type=number]{width:78px}
       alert('密钥格式不正确：应为 8 / 16 / 32 位数字或大小写字母');
       return;
     }
-    if (dialPeer) {
-      try { dialPeer.destroy(); } catch(e){}
-      dialPeer = null;
-    }
+    if (dialPeer) { destroyPeer(dialPeer); dialPeer = null; }
     setStatus('正在连接…', 'wait');
-    var dp = new Peer({
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      }
-    });
-    dialPeer = dp;
 
-    dp.on('open', function(){
-      if (dialPeer !== dp) return;
-      var c = dp.connect(PREFIX + targetKey, { reliable: true });
-      activePeer = dp;
-      setupConnection(c);
-    });
+    hashKey(targetKey).then(function(targetId){
+      var dp = new Peer({
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
+      dialPeer = dp;
 
-    dp.on('error', function(err){
-      if (dialPeer !== dp) return;
-      if (err.type === 'peer-unavailable') {
-        setStatus('密钥无效或对方已更新', 'err');
-        addSystem('连接失败：密钥无效或对方已更新，请输入对方当前密钥');
-      } else {
-        setStatus('连接失败：' + err.type, 'err');
-        addSystem('连接失败：' + err.type);
-      }
-      try { dp.destroy(); } catch(e){}
-      if (dialPeer === dp) dialPeer = null;
+      dp.on('open', function(){
+        if (dialPeer !== dp) return;
+        var c = dp.connect(targetId, { reliable: true });
+        activePeer = dp;
+        setupConnection(c);
+      });
+
+      dp.on('error', function(err){
+        if (dialPeer !== dp) return;
+        if (err.type === 'peer-unavailable') {
+          setStatus('密钥无效或对方已更新', 'err');
+          addSystem('连接失败：密钥无效或对方已更新，请输入对方当前密钥');
+        } else {
+          setStatus('连接失败：' + err.type, 'err');
+          addSystem('连接失败：' + err.type);
+        }
+        destroyPeer(dp);
+        if (dialPeer === dp) dialPeer = null;
+      });
     });
   }
 
@@ -618,7 +802,7 @@ input[type=number]{width:78px}
     if (!myKey) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(myKey).then(function(){
-        addSystem('已复制我的密钥');
+        addSystem('已复制我的密钥（请在倒计时结束前使用）');
       }).catch(function(){
         fallbackCopy(myKey);
       });
@@ -637,7 +821,7 @@ input[type=number]{width:78px}
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      addSystem('已复制我的密钥');
+      addSystem('已复制我的密钥（请在倒计时结束前使用）');
     } catch(e) {
       alert('复制失败，请手动选择复制');
     }
@@ -682,6 +866,13 @@ input[type=number]{width:78px}
 
   copyKeyBtn.addEventListener('click', copyKey);
 
+  myKeyQrBtn.addEventListener('click', function(){
+    myKeyQrVisible = !myKeyQrVisible;
+    myKeyQr.hidden = !myKeyQrVisible;
+    if (myKeyQrVisible) renderMyKeyQr();
+    else myKeyQr.innerHTML = '';
+  });
+
   connectBtn.addEventListener('click', function(){
     connectToPeer(peerKeyInput.value);
   });
@@ -691,9 +882,19 @@ input[type=number]{width:78px}
   });
 
   disconnectBtn.addEventListener('click', function(){
+    if (conn && isConnected) {
+      try { conn.send({ type: 'bye' }); } catch(e){}
+    }
     resetSession();
     addSystem('已断开连接');
   });
+
+  scanPeerBtn.addEventListener('click', function(){
+    if (scanning) stopScan();
+    else startScan();
+  });
+
+  scanStopBtn.addEventListener('click', stopScan);
 
   sendBtn.addEventListener('click', sendMessage);
   msgInput.addEventListener('keydown', function(e){
@@ -701,8 +902,12 @@ input[type=number]{width:78px}
   });
 
   window.addEventListener('beforeunload', function(){
+    if (conn && isConnected) {
+      try { conn.send({ type: 'bye' }); } catch(e){}
+    }
     cleanupConnection();
-    if (waitPeer) { try { waitPeer.destroy(); } catch(e){} }
+    destroyWaitPeers();
+    stopScan();
     if (keyTickTimer) clearInterval(keyTickTimer);
   });
 
