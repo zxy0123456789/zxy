@@ -16,10 +16,10 @@ body{
   padding:20px;
   color:#0b1e33;
 }
-.wrap{width:100%;max-width:620px}
+.wrap{width:100%;max-width:760px}
 h1{font-size:2rem;font-weight:700;margin-bottom:6px}
 .sub{font-size:.95rem;color:#5e6f88;margin-bottom:28px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
 .card{
   display:block;
   background:#fff;
@@ -39,6 +39,9 @@ h1{font-size:2rem;font-weight:700;margin-bottom:6px}
 .icon{font-size:2rem;margin-bottom:12px}
 .title{font-size:1.15rem;font-weight:600;margin-bottom:4px}
 .desc{font-size:.82rem;color:#6c7c93;line-height:1.4}
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr 1fr}
+}
 @media(max-width:520px){
   .grid{grid-template-columns:1fr}
   h1{font-size:1.6rem}
@@ -47,20 +50,26 @@ h1{font-size:2rem;font-weight:700;margin-bottom:6px}
 </head>
 <body>
 <div class="wrap">
-  <h1>zxy工具站</h1>
+  <h1>zxy</h1>
   <p class="sub">选择一个功能</p>
 
   <div class="grid">
     <a class="card" href="/jm/">
       <div class="icon">🔐</div>
       <div class="title">10合1加密器</div>
-      <div class="desc">文本加密 / 解密，自动判断加密解密</div>
+      <div class="desc">文本加密 / 解密，自动判断方向</div>
     </a>
 
     <a class="card" href="/whlt/">
       <div class="icon">💬</div>
       <div class="title">无痕聊天</div>
       <div class="desc">密钥配对，实时通信，不保存记录</div>
+    </a>
+
+    <a class="card" href="/sbzc/">
+      <div class="icon">📡</div>
+      <div class="title">设备直传</div>
+      <div class="desc">扫码直连，互传文本与文件，不落盘</div>
     </a>
   </div>
 </div>

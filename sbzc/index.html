@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>设备直传</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:#f4f6fb;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:12px;
+  color:#0b1e33;
+}
+.card{
+  width:100%;
+  max-width:620px;
+  height:88vh;
+  max-height:840px;
+  background:#fff;
+  border-radius:28px;
+  box-shadow:0 20px 40px -12px rgba(0,20,40,.25);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:16px 18px 10px;
+  flex-wrap:wrap;
+}
+.top h2{font-size:1.45rem;font-weight:600}
+.home-link{
+  margin-left:auto;
+  font-size:.8rem;
+  color:#3f7eb6;
+  text-decoration:none;
+  padding:6px 12px;
+  border-radius:16px;
+  background:#eef3f9;
+  border:1px solid #d0dceb;
+  white-space:nowrap;
+}
+.home-link:hover{background:#e2ebf5}
+.status{
+  font-size:.75rem;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#eef3f9;
+  color:#5e6f88;
+  white-space:nowrap;
+}
+.status.ok{background:#dff5e3;color:#2a7a3f}
+.status.wait{background:#fff5d8;color:#9a6b1a}
+.status.warn{background:#ffe9d1;color:#9a5c1a}
+.status.err{background:#ffe0e0;color:#a63b3b}
+.view{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 18px 14px}
+.desc{font-size:.88rem;color:#5e6f88;line-height:1.6;margin-bottom:14px}
+.mode-row{display:flex;gap:12px;flex-wrap:wrap}
+.big-btn{
+  flex:1;
+  min-width:140px;
+  padding:22px 14px;
+  border-radius:22px;
+  border:1.5px solid #d0dceb;
+  background:#fafcff;
+  color:#1f3a5c;
+  cursor:pointer;
+  font-family:inherit;
+  text-align:center;
+  transition:.15s;
+}
+.big-btn:hover{background:#eef3f9;border-color:#9bb7d4}
+.big-btn.primary{
+  background:#1e3a5f;
+  color:#fff;
+  border-color:#1e3a5f;
+  box-shadow:0 8px 18px -6px rgba(30,58,95,.4);
+}
+.big-btn.primary:hover{background:#16314e}
+.big-icon{font-size:2rem;margin-bottom:8px}
+.big-sub{font-size:.75rem;opacity:.7;margin-top:4px}
+.qr-box{
+  margin:10px auto 12px;
+  text-align:center;
+}
+.qr-box img{
+  max-width:280px;
+  width:100%;
+  height:auto;
+  border:1px solid #e3ebf4;
+  border-radius:16px;
+  background:#fff;
+  padding:10px;
+}
+.qr-id{
+  text-align:center;
+  font-size:.82rem;
+  color:#5e6f88;
+  margin-bottom:12px;
+}
+.qr-id code{
+  font-family:'SF Mono',monospace;
+  background:#eef3f9;
+  padding:3px 8px;
+  border-radius:6px;
+  color:#1f3a5c;
+}
+.scan-box{
+  width:100%;
+  max-width:340px;
+  aspect-ratio:1/1;
+  margin:0 auto 12px;
+  border-radius:16px;
+  overflow:hidden;
+  background:#000;
+  border:1px solid #d0dceb;
+}
+.small-btn{
+  padding:8px 14px;
+  font-size:.82rem;
+  font-weight:600;
+  border-radius:16px;
+  border:1px solid #d0dceb;
+  background:#eef3f9;
+  color:#1f3a5c;
+  cursor:pointer;
+  white-space:nowrap;
+  font-family:inherit;
+}
+.small-btn:hover{background:#e2ebf5}
+.small-btn.primary{
+  background:#1e3a5f;
+  color:#fff;
+  border-color:#1e3a5f;
+}
+.small-btn.primary:hover{background:#16314e}
+.chat-view{padding:0}
+.chat-info{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 18px;
+  border-bottom:1px solid #e3ebf4;
+  background:#fafcff;
+  font-size:.8rem;
+  color:#5e6f88;
+}
+.messages{
+  flex:1;
+  overflow-y:auto;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  background:#f7fafe;
+}
+.msg{
+  max-width:82%;
+  padding:9px 13px;
+  border-radius:16px;
+  font-size:.93rem;
+  line-height:1.45;
+  word-wrap:break-word;
+  word-break:break-word;
+}
+.msg.mine{
+  align-self:flex-end;
+  background:#1e3a5f;
+  color:#fff;
+  border-bottom-right-radius:4px;
+}
+.msg.other{
+  align-self:flex-start;
+  background:#fff;
+  color:#0b1e33;
+  border:1px solid #e3ebf4;
+  border-bottom-left-radius:4px;
+}
+.msg.system{
+  align-self:center;
+  background:transparent;
+  color:#8996a8;
+  font-size:.78rem;
+  padding:3px 9px;
+  max-width:92%;
+  text-align:center;
+}
+.file-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:180px;
+}
+.file-icon{font-size:1.4rem}
+.file-body{flex:1;min-width:0}
+.file-name{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-info{font-size:.72rem;opacity:.75;margin-top:3px}
+.file-progress{
+  height:4px;
+  background:rgba(255,255,255,.25);
+  border-radius:2px;
+  margin-top:6px;
+  overflow:hidden;
+}
+.msg.other .file-progress{background:#e3ebf4}
+.file-progress-fill{
+  height:100%;
+  width:0;
+  background:currentColor;
+  border-radius:2px;
+  transition:width .15s;
+}
+.msg.mine .file-progress-fill{background:#fff}
+.msg.other .file-progress-fill{background:#3f7eb6}
+.msg.downloadable{cursor:pointer}
+.msg.downloadable:hover{filter:brightness(.97)}
+.input-bar{
+  display:flex;
+  gap:8px;
+  padding:11px 14px;
+  border-top:1px solid #e3ebf4;
+  background:#fff;
+}
+.input-bar input[type=text]{
+  flex:1;
+  padding:11px 14px;
+  border-radius:16px;
+  border:1.5px solid #d0dceb;
+  background:#fafcff;
+  font-family:inherit;
+  font-size:.95rem;
+  color:#0b1e33;
+}
+.input-bar input[type=text]:focus{outline:none;border-color:#3f7eb6;box-shadow:0 0 0 3px rgba(63,126,182,.12)}
+.input-bar .small-btn{padding:0 14px;border-radius:16px}
+@media(max-width:480px){
+  body{padding:0}
+  .card{border-radius:0;height:100vh;max-height:none}
+  .top h2{font-size:1.25rem}
+  .view{padding:0 12px 10px}
+  .messages{padding:12px}
+  .msg{max-width:86%}
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="top">
+    <h2>📡 设备直传</h2>
+    <span id="connStatus" class="status">未连接</span>
+    <a class="home-link" href="/">← 返回主页</a>
+  </div>
+
+  <div id="startView" class="view">
+    <p class="desc">两台设备打开本页面：一台展示二维码，另一台扫码建立直连。数据点对点传输，不经过服务器，关闭页面即消失。</p>
+    <div class="mode-row">
+      <button id="hostBtn" class="big-btn primary">
+        <div class="big-icon">📱</div>
+        <div>展示二维码</div>
+        <div class="big-sub">作为主机等待扫描</div>
+      </button>
+      <button id="clientBtn" class="big-btn">
+        <div class="big-icon">📷</div>
+        <div>扫码连接</div>
+        <div class="big-sub">用摄像头扫描对方二维码</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="hostView" class="view" hidden>
+    <p class="desc">让对方用摄像头扫描下方二维码。</p>
+    <div id="qrBox" class="qr-box"></div>
+    <p class="qr-id">或手动输入：<code id="qrId"></code></p>
+    <button id="hostCancelBtn" class="small-btn">取消</button>
+  </div>
+
+  <div id="clientView" class="view" hidden>
+    <p class="desc">对准对方的二维码。</p>
+    <div id="scanBox" class="scan-box"></div>
+    <button id="clientCancelBtn" class="small-btn">取消扫码</button>
+  </div>
+
+  <div id="chatView" class="view chat-view" hidden>
+    <div class="chat-info">
+      <span>已连接，可互传文本与文件</span>
+      <button id="disconnectBtn" class="small-btn">断开</button>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-bar">
+      <input id="msgInput" type="text" placeholder="输入消息…" autocomplete="off">
+      <button id="sendTextBtn" class="small-btn primary">发送</button>
+      <button id="fileBtn" class="small-btn" title="发送文件">📎</button>
+      <input id="fileInput" type="file" hidden>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function(){
+  var CHUNK_SIZE = 32 * 1024;
+  var MAX_FILE_SIZE = 100 * 1024 * 1024;
+
+  var peer = null;
+  var conn = null;
+  var mode = null;
+  var isConnected = false;
+  var scanner = null;
+  var incomingFiles = {};
+  var blobUrls = [];
+
+  var connStatus = document.getElementById('connStatus');
+  var startView = document.getElementById('startView');
+  var hostView = document.getElementById('hostView');
+  var clientView = document.getElementById('clientView');
+  var chatView = document.getElementById('chatView');
+  var hostBtn = document.getElementById('hostBtn');
+  var clientBtn = document.getElementById('clientBtn');
+  var hostCancelBtn = document.getElementById('hostCancelBtn');
+  var clientCancelBtn = document.getElementById('clientCancelBtn');
+  var qrBox = document.getElementById('qrBox');
+  var qrId = document.getElementById('qrId');
+  var scanBox = document.getElementById('scanBox');
+  var messagesEl = document.getElementById('messages');
+  var msgInput = document.getElementById('msgInput');
+  var sendTextBtn = document.getElementById('sendTextBtn');
+  var fileBtn = document.getElementById('fileBtn');
+  var fileInput = document.getElementById('fileInput');
+  var disconnectBtn = document.getElementById('disconnectBtn');
+
+  function randomId(len){
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var arr = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (var i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    var s = '';
+    for (var i = 0; i < len; i++) s += chars[arr[i] % chars.length];
+    return s;
+  }
+
+  function formatSize(b){
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(2) + ' MB';
+    return (b / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+
+  function setStatus(text, type){
+    connStatus.textContent = text;
+    connStatus.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function showView(name){
+    startView.hidden = name !== 'start';
+    hostView.hidden = name !== 'host';
+    clientView.hidden = name !== 'client';
+    chatView.hidden = name !== 'chat';
+  }
+
+  function scrollBottom(){
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addLog(text){
+    var div = document.createElement('div');
+    div.className = 'msg system';
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    scrollBottom();
+  }
+
+  function addTextMessage(text, mine){
+    var div = document.createElement('div');
+    div.className = 'msg ' + (mine ? 'mine' : 'other');
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    scrollBottom();
+  }
+
+  function addFileCard(name, size, direction, isSender){
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (isSender ? 'mine' : 'other');
+    var label = direction === 'sending' ? '发送中' : '接收中';
+    var inner = document.createElement('div');
+    inner.className = 'file-card';
+    inner.innerHTML =
+      '<div class="file-icon">📎</div>' +
+      '<div class="file-body">' +
+        '<div class="file-name"></div>' +
+        '<div class="file-info"></div>' +
+        '<div class="file-progress"><div class="file-progress-fill"></div></div>' +
+      '</div>';
+    inner.querySelector('.file-name').textContent = name;
+    wrap.appendChild(inner);
+    messagesEl.appendChild(wrap);
+    scrollBottom();
+    var card = {
+      wrap: wrap,
+      infoEl: inner.querySelector('.file-info'),
+      fillEl: inner.querySelector('.file-progress-fill'),
+      progressWrap: inner.querySelector('.file-progress'),
+      sizeText: formatSize(size),
+      label: label
+    };
+    card.infoEl.textContent = card.sizeText + ' · ' + label + ' 0%';
+    return card;
+  }
+
+  function updateFileProgress(card, done, total){
+    var pct = total > 0 ? Math.round(done * 100 / total) : 100;
+    card.infoEl.textContent = card.sizeText + ' · ' + card.label + ' ' + pct + '%';
+    card.fillEl.style.width = pct + '%';
+  }
+
+  function finishFileSend(card){
+    card.fillEl.style.width = '100%';
+    card.infoEl.textContent = card.sizeText + ' · 已发送';
+    card.progressWrap.style.display = 'none';
+  }
+
+  function finishFileReceive(card, name, url){
+    card.fillEl.style.width = '100%';
+    card.infoEl.textContent = card.sizeText + ' · 已完成，点击下载';
+    card.progressWrap.style.display = 'none';
+    card.wrap.classList.add('downloadable');
+    card.wrap.addEventListener('click', function(){
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  }
+
+  function bytesToBase64(bytes){
+    var bin = '';
+    var len = bytes.length;
+    var step = 0x8000;
+    for (var i = 0; i < len; i += step) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + step, len)));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64){
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function sendTextMessage(){
+    if (!isConnected || !conn) return;
+    var text = msgInput.value.trim();
+    if (!text) return;
+    msgInput.value = '';
+    try {
+      conn.send({ type: 'text', text: text });
+      addTextMessage(text, true);
+    } catch(e) {
+      addLog('发送失败：' + e.message);
+    }
+  }
+
+  async function sendFile(file){
+    if (!isConnected || !conn) return;
+    if (file.size > MAX_FILE_SIZE) {
+      alert('文件过大，单文件上限 100MB');
+      return;
+    }
+    var id = randomId(10);
+    var buf;
+    try {
+      buf = await file.arrayBuffer();
+    } catch(e) {
+      addLog('读取文件失败：' + e.message);
+      return;
+    }
+    var bytes = new Uint8Array(buf);
+    var totalChunks = Math.ceil(bytes.length / CHUNK_SIZE) || 1;
+    var card = addFileCard(file.name, file.size, 'sending', true);
+
+    try {
+      conn.send({
+        type: 'file-start',
+        id: id,
+        name: file.name,
+        size: bytes.length,
+        mime: file.type || 'application/octet-stream',
+        totalChunks: totalChunks
+      });
+    } catch(e) {
+      addLog('发送文件失败：' + e.message);
+      return;
+    }
+
+    for (var i = 0; i < totalChunks; i++) {
+      var start = i * CHUNK_SIZE;
+      var end = Math.min(start + CHUNK_SIZE, bytes.length);
+      var chunk = bytes.subarray(start, end);
+      try {
+        conn.send({
+          type: 'file-chunk',
+          id: id,
+          seq: i,
+          data: bytesToBase64(chunk)
+        });
+      } catch(e) {
+        addLog('发送中断：' + e.message);
+        return;
+      }
+      updateFileProgress(card, i + 1, totalChunks);
+      if (i % 5 === 0) {
+        await new Promise(function(r){ setTimeout(r, 0); });
+      }
+      if (!isConnected) {
+        addLog('连接已断开，文件传输中断');
+        return;
+      }
+    }
+
+    try {
+      conn.send({ type: 'file-end', id: id });
+    } catch(e) {}
+    finishFileSend(card);
+  }
+
+  function handleData(msg){
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'text') {
+      addTextMessage(msg.text, false);
+      return;
+    }
+
+    if (msg.type === 'file-start') {
+      var card = addFileCard(msg.name, msg.size, 'receiving', false);
+      incomingFiles[msg.id] = {
+        name: msg.name,
+        size: msg.size,
+        mime: msg.mime,
+        totalChunks: msg.totalChunks,
+        chunks: new Array(msg.totalChunks),
+        received: 0,
+        card: card
+      };
+      return;
+    }
+
+    if (msg.type === 'file-chunk') {
+      var f = incomingFiles[msg.id];
+      if (!f) return;
+      try {
+        f.chunks[msg.seq] = base64ToBytes(msg.data);
+      } catch(e) {
+        console.error('chunk decode error', e);
+        return;
+      }
+      f.received++;
+      updateFileProgress(f.card, f.received, f.totalChunks);
+      return;
+    }
+
+    if (msg.type === 'file-end') {
+      var f2 = incomingFiles[msg.id];
+      if (!f2) return;
+      delete incomingFiles[msg.id];
+
+      var totalLen = 0;
+      var i;
+      for (i = 0; i < f2.chunks.length; i++) {
+        if (f2.chunks[i]) totalLen += f2.chunks[i].length;
+      }
+      var combined = new Uint8Array(totalLen);
+      var offset = 0;
+      for (i = 0; i < f2.chunks.length; i++) {
+        if (f2.chunks[i]) {
+          combined.set(f2.chunks[i], offset);
+          offset += f2.chunks[i].length;
+        }
+      }
+      var blob = new Blob([combined], { type: f2.mime });
+      var url = URL.createObjectURL(blob);
+      blobUrls.push(url);
+      finishFileReceive(f2.card, f2.name, url);
+      return;
+    }
+  }
+
+  function setupConn(){
+    conn.on('open', function(){
+      isConnected = true;
+      setStatus('已连接', 'ok');
+      showView('chat');
+      addLog('已连接，可互相发送文本和文件');
+      msgInput.focus();
+    });
+
+    conn.on('data', handleData);
+
+    conn.on('close', function(){
+      if (!isConnected) return;
+      isConnected = false;
+      setStatus('已断开', 'warn');
+      addLog('连接已断开');
+    });
+
+    conn.on('error', function(err){
+      console.error('conn error', err);
+    });
+  }
+
+  function startHost(){
+    mode = 'host';
+    var peerId = 'drop-' + randomId(20);
+    var qrContent = 'DROP:' + peerId;
+    setStatus('初始化…', 'wait');
+
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+
+    peer = new Peer(peerId, {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+
+    peer.on('open', function(){
+      setStatus('等待扫码', 'wait');
+      showView('host');
+      renderQr(qrBox, qrContent);
+      qrId.textContent = peerId;
+    });
+
+    peer.on('connection', function(c){
+      if (conn) { try { c.close(); } catch(e){} return; }
+      conn = c;
+      setupConn();
+    });
+
+    peer.on('error', function(err){
+      if (err.type === 'unavailable-id') {
+        try { peer.destroy(); } catch(e){}
+        peer = null;
+        setTimeout(startHost, 500);
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        setStatus('信令异常', 'warn');
+      } else {
+        setStatus('错误：' + err.type, 'err');
+      }
+    });
+  }
+
+  function renderQr(container, content){
+    if (!window.qrcode) {
+      container.innerHTML = '<p style="color:#b23b3b">二维码库未加载</p>';
+      return;
+    }
+    try {
+      var qr = qrcode(0, 'M');
+      qr.addData(content);
+      qr.make();
+      container.innerHTML = qr.createImgTag(6, 12);
+    } catch(e) {
+      container.innerHTML = '<p style="color:#b23b3b">二维码生成失败：' + e.message + '</p>';
+    }
+  }
+
+  function startClientScan(){
+    mode = 'client';
+    showView('client');
+    setStatus('扫描中…', 'wait');
+
+    if (!window.Html5Qrcode) {
+      setStatus('扫码库未加载', 'err');
+      return;
+    }
+    if (scanner) return;
+
+    scanner = new Html5Qrcode('scanBox');
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      function(decoded){
+        stopScan();
+        handleScanResult(decoded);
+      },
+      function(err){}
+    ).catch(function(err){
+      setStatus('摄像头启动失败', 'err');
+      addLog('摄像头启动失败：' + err);
+      scanner = null;
+    });
+  }
+
+  function stopScan(){
+    if (!scanner) return;
+    var s = scanner;
+    scanner = null;
+    try {
+      s.stop().then(function(){
+        try { s.clear(); } catch(e){}
+      }).catch(function(){
+        try { s.clear(); } catch(e){}
+      });
+    } catch(e) {}
+  }
+
+  function handleScanResult(text){
+    text = text.trim();
+    if (text.indexOf('DROP:') !== 0) {
+      setStatus('无效二维码', 'err');
+      return;
+    }
+    var peerId = text.slice(5);
+    connectToPeer(peerId);
+  }
+
+  function connectToPeer(peerId){
+    setStatus('连接中…', 'wait');
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+
+    peer = new Peer({
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+
+    peer.on('open', function(){
+      var c = peer.connect(peerId, { reliable: true });
+      conn = c;
+      setupConn();
+    });
+
+    peer.on('error', function(err){
+      if (err.type === 'peer-unavailable') {
+        setStatus('二维码已失效', 'err');
+        setTimeout(function(){
+          cleanup();
+          showView('start');
+          setStatus('未连接', '');
+        }, 1800);
+      } else {
+        setStatus('连接失败：' + err.type, 'err');
+      }
+    });
+  }
+
+  function cleanup(){
+    stopScan();
+    if (conn) { try { conn.close(); } catch(e){} conn = null; }
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+    isConnected = false;
+    incomingFiles = {};
+    for (var i = 0; i < blobUrls.length; i++) {
+      try { URL.revokeObjectURL(blobUrls[i]); } catch(e){}
+    }
+    blobUrls = [];
+    messagesEl.innerHTML = '';
+  }
+
+  hostBtn.addEventListener('click', startHost);
+  clientBtn.addEventListener('click', startClientScan);
+
+  hostCancelBtn.addEventListener('click', function(){
+    cleanup();
+    showView('start');
+    setStatus('未连接', '');
+  });
+
+  clientCancelBtn.addEventListener('click', function(){
+    cleanup();
+    showView('start');
+    setStatus('未连接', '');
+  });
+
+  sendTextBtn.addEventListener('click', sendTextMessage);
+  msgInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') sendTextMessage();
+  });
+
+  fileBtn.addEventListener('click', function(){
+    if (!isConnected) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function(){
+    var f = fileInput.files[0];
+    if (f) {
+      sendFile(f);
+      fileInput.value = '';
+    }
+  });
+
+  disconnectBtn.addEventListener('click', function(){
+    cleanup();
+    showView('start');
+    setStatus('未连接', '');
+  });
+
+  window.addEventListener('beforeunload', cleanup);
+})();
+</script>
+</body>
+</html>
