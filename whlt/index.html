@@ -283,6 +283,7 @@ input[type=number]{width:78px}
   var OLD_KEY_KEEP_MS = 15000;
   var HEARTBEAT_MS = 10000;
   var HEARTBEAT_TIMEOUT_MS = 35000;
+  var ROTATE_NOTICE_MS = 5000;
 
   var keyLen = 16;
   var rotateInterval = 60;
@@ -311,6 +312,9 @@ input[type=number]{width:78px}
   var myKeyQrVisible = false;
   var scanner = null;
   var scanning = false;
+
+  var rotateNoticeEl = null;
+  var rotateNoticeTimer = null;
 
   var myKeyInput = document.getElementById('myKeyInput');
   var copyKeyBtn = document.getElementById('copyKeyBtn');
@@ -416,6 +420,30 @@ input[type=number]{width:78px}
     div.textContent = text;
     messagesEl.appendChild(div);
     scrollBottom();
+    return div;
+  }
+
+  function clearRotateNotice(){
+    if (rotateNoticeTimer) {
+      clearTimeout(rotateNoticeTimer);
+      rotateNoticeTimer = null;
+    }
+    if (rotateNoticeEl && rotateNoticeEl.parentNode) {
+      rotateNoticeEl.parentNode.removeChild(rotateNoticeEl);
+    }
+    rotateNoticeEl = null;
+  }
+
+  function showRotateNotice(){
+    clearRotateNotice();
+    rotateNoticeEl = addSystem('已立即更新密钥');
+    rotateNoticeTimer = setTimeout(function(){
+      rotateNoticeTimer = null;
+      if (rotateNoticeEl && rotateNoticeEl.parentNode) {
+        rotateNoticeEl.parentNode.removeChild(rotateNoticeEl);
+      }
+      rotateNoticeEl = null;
+    }, ROTATE_NOTICE_MS);
   }
 
   function renderQrTo(container, text){
@@ -451,7 +479,7 @@ input[type=number]{width:78px}
         addSystem('已扫描对方密钥，点击连接');
         stopScan();
       },
-      function(err){ /* ignore scan errors */ }
+      function(err){}
     ).catch(function(err){
       addSystem('摄像头启动失败：' + err);
       scanning = false;
@@ -639,6 +667,7 @@ input[type=number]{width:78px}
 
   function resetSession(){
     cleanupConnection();
+    clearRotateNotice();
     messagesEl.innerHTML = '';
     msgInput.value = '';
     setStatus('未连接', '');
@@ -861,7 +890,7 @@ input[type=number]{width:78px}
 
   rotateNowBtn.addEventListener('click', function(){
     rotateKey();
-    addSystem('已立即更新密钥');
+    showRotateNotice();
   });
 
   copyKeyBtn.addEventListener('click', copyKey);
@@ -908,6 +937,7 @@ input[type=number]{width:78px}
     cleanupConnection();
     destroyWaitPeers();
     stopScan();
+    if (rotateNoticeTimer) clearTimeout(rotateNoticeTimer);
     if (keyTickTimer) clearInterval(keyTickTimer);
   });
 
