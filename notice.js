@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"title":"版本大更新","time":"2026-12-26 15:22","text":"本次更新回退了一个有问题的版本，更新了主题功能，公告功能，优化了设备快传性能"};
+window.__NOTICE__={"enabled":true,"title":"功能","time":"2026-12-26 19:10","text":"增加了每个小功能的介绍和使用说明"};
