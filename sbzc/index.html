@@ -162,7 +162,7 @@ body{
   background:#f7fafe;
 }
 .msg{
-  max-width:82%;
+  max-width:86%;
   padding:9px 13px;
   border-radius:16px;
   font-size:.93rem;
@@ -196,7 +196,7 @@ body{
   display:flex;
   align-items:center;
   gap:10px;
-  min-width:180px;
+  min-width:190px;
 }
 .file-icon{font-size:1.4rem}
 .file-body{flex:1;min-width:0}
@@ -221,25 +221,41 @@ body{
 .msg.other .file-progress-fill{background:#3f7eb6}
 .msg.downloadable{cursor:pointer}
 .msg.downloadable:hover{filter:brightness(.97)}
-.input-bar{
-  display:flex;
-  gap:8px;
-  padding:11px 14px;
+.send-zone{
+  padding:12px 14px;
   border-top:1px solid #e3ebf4;
   background:#fff;
 }
-.input-bar input[type=text]{
-  flex:1;
-  padding:11px 14px;
-  border-radius:16px;
-  border:1.5px solid #d0dceb;
-  background:#fafcff;
-  font-family:inherit;
-  font-size:.95rem;
-  color:#0b1e33;
+.send-zone.dragover{
+  background:#eef6ff;
+  border-top-color:#3f7eb6;
 }
-.input-bar input[type=text]:focus{outline:none;border-color:#3f7eb6;box-shadow:0 0 0 3px rgba(63,126,182,.12)}
-.input-bar .small-btn{padding:0 14px;border-radius:16px}
+.send-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.pick-btn{
+  flex:1;
+  padding:13px 16px;
+  border-radius:18px;
+  border:1.5px dashed #9bb7d4;
+  background:#f7fbff;
+  color:#1f3a5c;
+  font-size:.95rem;
+  font-weight:600;
+  cursor:pointer;
+  text-align:center;
+  font-family:inherit;
+  transition:.15s;
+}
+.pick-btn:hover{background:#eef6ff;border-color:#3f7eb6}
+.drag-hint{
+  font-size:.74rem;
+  color:#8996a8;
+  text-align:center;
+  margin-top:8px;
+}
 @media(max-width:480px){
   body{padding:0}
   .card{border-radius:0;height:100vh;max-height:none}
@@ -260,7 +276,7 @@ body{
   </div>
 
   <div id="startView" class="view">
-    <p class="desc">两台设备打开本页面：一台展示二维码，另一台扫码建立直连。数据点对点传输，不经过服务器，关闭页面即消失。</p>
+    <p class="desc">两台设备打开本页面：一台展示二维码，另一台扫码建立直连。仅用于互传文件，点对点传输，不经过服务器，关闭页面即消失。</p>
     <div class="mode-row">
       <button id="hostBtn" class="big-btn primary">
         <div class="big-icon">📱</div>
@@ -290,15 +306,16 @@ body{
 
   <div id="chatView" class="view chat-view" hidden>
     <div class="chat-info">
-      <span>已连接，可互传文本与文件</span>
+      <span>已连接，可互传文件（单文件上限 1GB）</span>
       <button id="disconnectBtn" class="small-btn">断开</button>
     </div>
     <div class="messages" id="messages"></div>
-    <div class="input-bar">
-      <input id="msgInput" type="text" placeholder="输入消息…" autocomplete="off">
-      <button id="sendTextBtn" class="small-btn primary">发送</button>
-      <button id="fileBtn" class="small-btn" title="发送文件">📎</button>
-      <input id="fileInput" type="file" hidden>
+    <div class="send-zone" id="sendZone">
+      <div class="send-row">
+        <button id="pickBtn" class="pick-btn">📎 选择文件发送</button>
+        <input id="fileInput" type="file" hidden multiple>
+      </div>
+      <div class="drag-hint">也可以把文件拖到此区域发送</div>
     </div>
   </div>
 </div>
@@ -309,7 +326,7 @@ body{
 <script>
 (function(){
   var CHUNK_SIZE = 32 * 1024;
-  var MAX_FILE_SIZE = 100 * 1024 * 1024;
+  var MAX_FILE_SIZE = 1024 * 1024 * 1024;
 
   var peer = null;
   var conn = null;
@@ -332,11 +349,10 @@ body{
   var qrId = document.getElementById('qrId');
   var scanBox = document.getElementById('scanBox');
   var messagesEl = document.getElementById('messages');
-  var msgInput = document.getElementById('msgInput');
-  var sendTextBtn = document.getElementById('sendTextBtn');
-  var fileBtn = document.getElementById('fileBtn');
-  var fileInput = document.getElementById('fileInput');
   var disconnectBtn = document.getElementById('disconnectBtn');
+  var pickBtn = document.getElementById('pickBtn');
+  var fileInput = document.getElementById('fileInput');
+  var sendZone = document.getElementById('sendZone');
 
   function randomId(len){
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -377,14 +393,6 @@ body{
   function addLog(text){
     var div = document.createElement('div');
     div.className = 'msg system';
-    div.textContent = text;
-    messagesEl.appendChild(div);
-    scrollBottom();
-  }
-
-  function addTextMessage(text, mine){
-    var div = document.createElement('div');
-    div.className = 'msg ' + (mine ? 'mine' : 'other');
     div.textContent = text;
     messagesEl.appendChild(div);
     scrollBottom();
@@ -464,23 +472,10 @@ body{
     return bytes;
   }
 
-  function sendTextMessage(){
-    if (!isConnected || !conn) return;
-    var text = msgInput.value.trim();
-    if (!text) return;
-    msgInput.value = '';
-    try {
-      conn.send({ type: 'text', text: text });
-      addTextMessage(text, true);
-    } catch(e) {
-      addLog('发送失败：' + e.message);
-    }
-  }
-
   async function sendFile(file){
     if (!isConnected || !conn) return;
     if (file.size > MAX_FILE_SIZE) {
-      alert('文件过大，单文件上限 100MB');
+      addLog('文件「' + file.name + '」超过 1GB，已跳过');
       return;
     }
     var id = randomId(10);
@@ -543,11 +538,6 @@ body{
   function handleData(msg){
     if (!msg || typeof msg !== 'object') return;
 
-    if (msg.type === 'text') {
-      addTextMessage(msg.text, false);
-      return;
-    }
-
     if (msg.type === 'file-start') {
       var card = addFileCard(msg.name, msg.size, 'receiving', false);
       incomingFiles[msg.id] = {
@@ -607,8 +597,7 @@ body{
       isConnected = true;
       setStatus('已连接', 'ok');
       showView('chat');
-      addLog('已连接，可互相发送文本和文件');
-      msgInput.focus();
+      addLog('已连接，选择或拖入文件即可发送');
     });
 
     conn.on('data', handleData);
@@ -794,22 +783,36 @@ body{
     setStatus('未连接', '');
   });
 
-  sendTextBtn.addEventListener('click', sendTextMessage);
-  msgInput.addEventListener('keydown', function(e){
-    if (e.key === 'Enter') sendTextMessage();
-  });
-
-  fileBtn.addEventListener('click', function(){
+  pickBtn.addEventListener('click', function(){
     if (!isConnected) return;
     fileInput.click();
   });
 
   fileInput.addEventListener('change', function(){
-    var f = fileInput.files[0];
-    if (f) {
-      sendFile(f);
-      fileInput.value = '';
-    }
+    var files = Array.prototype.slice.call(fileInput.files || []);
+    fileInput.value = '';
+    if (!files.length) return;
+    files.forEach(function(f){ sendFile(f); });
+  });
+
+  ['dragenter', 'dragover'].forEach(function(evt){
+    sendZone.addEventListener(evt, function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      sendZone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function(evt){
+    sendZone.addEventListener(evt, function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      sendZone.classList.remove('dragover');
+    });
+  });
+  sendZone.addEventListener('drop', function(e){
+    if (!isConnected) return;
+    var files = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+    files.forEach(function(f){ sendFile(f); });
   });
 
   disconnectBtn.addEventListener('click', function(){
