@@ -13,80 +13,110 @@ body{
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:16px;
+  padding:12px;
   color:#0b1e33;
 }
 .card{
   width:100%;
-  max-width:520px;
-  background:#fff;
-  border-radius:28px;
-  box-shadow:0 20px 40px -12px rgba(0,20,40,.25);
-  padding:26px 22px 24px;
-}
-.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
-.top-bar h2{font-size:1.6rem;font-weight:600;margin-bottom:0}
-.home-link{font-size:.8rem;color:#3f7eb6;text-decoration:none;padding:6px 12px;border-radius:16px;background:#eef3f9;border:1px solid #d0dceb;white-space:nowrap;transition:.15s}
-.home-link:hover{background:#e2ebf5}
-.desc{font-size:.88rem;color:#5e6f88;line-height:1.6;margin-bottom:20px}
-label{display:block;font-size:.82rem;font-weight:600;color:#1f3a5c;margin-bottom:8px;margin-top:16px}
-input{
-  width:100%;
-  padding:12px 14px;
-  font-size:.95rem;
-  border:1.5px solid #d0dceb;
-  border-radius:14px;
-  background:#fafcff;
-  color:#0b1e33;
-  font-family:inherit;
-}
-input:focus{outline:none;border-color:#3f7eb6;box-shadow:0 0 0 4px rgba(63,126,182,.12)}
-button{
-  padding:13px 22px;
-  font-size:1rem;
-  font-weight:600;
-  border:none;
-  border-radius:24px;
-  cursor:pointer;
-  transition:.15s;
-  font-family:inherit;
-}
-button.primary{
-  background:#1e3a5f;
-  color:#fff;
-  box-shadow:0 8px 18px -6px rgba(30,58,95,.4);
-}
-button.primary:hover{background:#16314e}
-button.primary:disabled{background:#9bb7d4;cursor:not-allowed;box-shadow:none}
-button:active{transform:scale(.97)}
-.enterBtn{width:100%;margin-top:20px}
-.tips{font-size:.78rem;color:#7a8aa0;margin-top:14px;text-align:center;line-height:1.5}
-
-.chat{
-  width:100%;
-  max-width:600px;
+  max-width:620px;
+  height:88vh;
+  max-height:840px;
   background:#fff;
   border-radius:28px;
   box-shadow:0 20px 40px -12px rgba(0,20,40,.25);
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  height:80vh;
-  max-height:720px;
 }
-.header{
+.top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:16px 18px 10px;
+  flex-wrap:wrap;
+}
+.top h2{font-size:1.45rem;font-weight:600}
+.home-link{
+  margin-left:auto;
+  font-size:.8rem;
+  color:#3f7eb6;
+  text-decoration:none;
+  padding:6px 12px;
+  border-radius:16px;
+  background:#eef3f9;
+  border:1px solid #d0dceb;
+  white-space:nowrap;
+}
+.home-link:hover{background:#e2ebf5}
+.panel{
+  padding:0 18px 12px;
+  border-bottom:1px solid #e3ebf4;
+  background:#fafcff;
+}
+.row{
   display:flex;
   align-items:center;
   gap:8px;
-  padding:14px 18px;
-  border-bottom:1px solid #e3ebf4;
-  background:#fafcff;
+  margin-top:8px;
   flex-wrap:wrap;
 }
-.roomName{font-size:.9rem;font-weight:600;color:#1f3a5c}
-.roomName span{color:#3f7eb6;font-family:'SF Mono',monospace}
+.row label{
+  font-size:.78rem;
+  font-weight:600;
+  color:#1f3a5c;
+  white-space:nowrap;
+}
+.key-input{
+  flex:1;
+  min-width:150px;
+  padding:10px 12px;
+  font-family:'SF Mono',monospace;
+  font-size:1rem;
+  letter-spacing:1px;
+  border:1.5px solid #d0dceb;
+  border-radius:12px;
+  background:#fff;
+  color:#0b1e33;
+}
+.key-input:focus{outline:none;border-color:#3f7eb6;box-shadow:0 0 0 3px rgba(63,126,182,.12)}
+.small-btn{
+  padding:8px 13px;
+  font-size:.8rem;
+  font-weight:600;
+  border-radius:16px;
+  border:1px solid #d0dceb;
+  background:#eef3f9;
+  color:#1f3a5c;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.small-btn:hover{background:#e2ebf5}
+.small-btn.primary{
+  background:#1e3a5f;
+  color:#fff;
+  border-color:#1e3a5f;
+}
+.small-btn.primary:hover{background:#16314e}
+select,input[type=number]{
+  padding:8px 10px;
+  font-size:.84rem;
+  border:1.5px solid #d0dceb;
+  border-radius:10px;
+  background:#fff;
+  color:#0b1e33;
+  font-family:inherit;
+}
+input[type=number]{width:78px}
+.key-meta{
+  font-size:.75rem;
+  color:#7a8aa0;
+  margin-top:6px;
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.key-meta b{color:#1f3a5c}
 .status{
-  margin-left:auto;
   font-size:.75rem;
   padding:4px 10px;
   border-radius:999px;
@@ -98,31 +128,17 @@ button:active{transform:scale(.97)}
 .status.wait{background:#fff5d8;color:#9a6b1a}
 .status.warn{background:#ffe9d1;color:#9a5c1a}
 .status.err{background:#ffe0e0;color:#a63b3b}
-.mini{
-  padding:6px 12px;
-  font-size:.78rem;
-  background:#eef3f9;
-  color:#1f3a5c;
-  border-radius:16px;
-  border:1px solid #d0dceb;
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  cursor:pointer;
-}
-.mini:hover{background:#e2ebf5}
-
 .messages{
   flex:1;
   overflow-y:auto;
-  padding:16px 18px;
+  padding:14px 16px;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:9px;
   background:#f7fafe;
 }
 .msg{
-  max-width:78%;
+  max-width:80%;
   padding:9px 13px;
   border-radius:16px;
   font-size:.93rem;
@@ -152,15 +168,14 @@ button:active{transform:scale(.97)}
   background:transparent;
   color:#8996a8;
   font-size:.78rem;
-  padding:4px 10px;
-  max-width:90%;
+  padding:3px 9px;
+  max-width:92%;
   text-align:center;
 }
-
 .inputBar{
   display:flex;
   gap:8px;
-  padding:12px 14px;
+  padding:11px 14px;
   border-top:1px solid #e3ebf4;
   background:#fff;
 }
@@ -168,90 +183,157 @@ button:active{transform:scale(.97)}
   flex:1;
   padding:11px 14px;
   border-radius:16px;
+  border:1.5px solid #d0dceb;
+  background:#fafcff;
+  font-family:inherit;
+  font-size:.95rem;
+  color:#0b1e33;
 }
-.inputBar button{
+.inputBar input:focus{outline:none;border-color:#3f7eb6;box-shadow:0 0 0 3px rgba(63,126,182,.12)}
+.send-btn{
   padding:0 18px;
   border-radius:16px;
-  font-size:.92rem;
+  border:none;
+  background:#1e3a5f;
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
 }
-
+.send-btn:hover{background:#16314e}
+.send-btn:active{transform:scale(.97)}
 @media(max-width:480px){
-  .card{padding:22px 18px 20px;border-radius:24px}
-  .top-bar h2{font-size:1.4rem}
-  .chat{border-radius:24px;height:88vh}
-  .msg{max-width:85%}
+  body{padding:0}
+  .card{border-radius:0;height:100vh;max-height:none}
+  .top h2{font-size:1.25rem}
+  .panel{padding:0 12px 10px}
+  .messages{padding:12px}
+  .msg{max-width:86%}
 }
 </style>
 </head>
 <body>
 
-<div class="card" id="entryView">
-  <div class="top-bar">
+<div class="card">
+  <div class="top">
     <h2>💬 无痕聊天</h2>
+    <span id="connStatus" class="status">未连接</span>
     <a class="home-link" href="/">← 返回主页</a>
   </div>
-  <p class="desc">输入相同房间号，双方同时在线即可开始。消息不落盘，刷新或关闭即消失。</p>
-  <label for="roomInput">房间号</label>
-  <input id="roomInput" type="text" placeholder="输入房间号，例如 abc123" maxlength="40" autocomplete="off">
-  <button id="enterBtn" class="primary enterBtn">进入房间</button>
-  <div class="tips">对方未上线也可先发消息，上线后自动送达</div>
-</div>
 
-<div class="chat" id="chatView" hidden>
-  <div class="header">
-    <div class="roomName">房间 <span id="roomLabel"></span></div>
-    <div class="status" id="statusLabel">初始化…</div>
-    <a class="mini" href="/">主页</a>
-    <button class="mini" id="leaveBtn">退出</button>
+  <div class="panel">
+    <div class="row">
+      <label>我的密钥</label>
+      <input id="myKeyInput" class="key-input" type="text" readonly>
+      <button id="copyKeyBtn" class="small-btn">复制</button>
+    </div>
+    <div class="key-meta">
+      <span>倒计时：<b id="keyCountdown">--</b></span>
+      <span>长度：<b id="keyLenLabel">16</b> 位</span>
+      <span>更新间隔：<b id="intervalLabel">60</b> 秒</span>
+    </div>
+
+    <div class="row">
+      <label>长度</label>
+      <select id="keyLenSelect">
+        <option value="8">8 位</option>
+        <option value="16" selected>16 位</option>
+        <option value="32">32 位</option>
+      </select>
+      <label>更新间隔(秒)</label>
+      <input id="intervalInput" type="number" min="10" max="180" value="60">
+      <button id="rotateNowBtn" class="small-btn">立即更新</button>
+    </div>
+
+    <div class="row">
+      <label>对方密钥</label>
+      <input id="peerKeyInput" class="key-input" type="text" placeholder="输入对方的当前密钥" autocomplete="off">
+      <button id="connectBtn" class="small-btn primary">连接</button>
+      <button id="disconnectBtn" class="small-btn">断开</button>
+    </div>
   </div>
+
   <div class="messages" id="messages"></div>
+
   <div class="inputBar">
     <input id="msgInput" type="text" placeholder="输入消息，回车发送…" autocomplete="off">
-    <button id="sendBtn" class="primary">发送</button>
+    <button id="sendBtn" class="send-btn">发送</button>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function(){
-  var peer = null;
+  var KEY_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  var PREFIX = 'whlt-';
+  var GRACE_MS = 5 * 60 * 1000;
+
+  var keyLen = 16;
+  var rotateInterval = 60;
+  var myKey = '';
+  var nextRotateAt = 0;
+
+  var waitPeer = null;
+  var activePeer = null;
+  var dialPeer = null;
   var conn = null;
-  var role = null;
-  var room = '';
   var isConnected = false;
   var everConnected = false;
 
-  var retryTimer = null;
-  var graceTimer = null;
-  var countdownTimer = null;
-  var graceEndTime = 0;
-
-  var GRACE_MS = 5 * 60 * 1000;
-  var RETRY_MS = 2000;
-
   var pendingMessages = [];
+  var keyTickTimer = null;
+  var graceTimer = null;
+  var graceCountdownTimer = null;
+  var graceEndAt = 0;
 
-  var entryView = document.getElementById('entryView');
-  var chatView = document.getElementById('chatView');
-  var roomInput = document.getElementById('roomInput');
-  var enterBtn = document.getElementById('enterBtn');
-  var roomLabel = document.getElementById('roomLabel');
-  var statusLabel = document.getElementById('statusLabel');
-  var leaveBtn = document.getElementById('leaveBtn');
+  var myKeyInput = document.getElementById('myKeyInput');
+  var copyKeyBtn = document.getElementById('copyKeyBtn');
+  var keyCountdown = document.getElementById('keyCountdown');
+  var keyLenLabel = document.getElementById('keyLenLabel');
+  var intervalLabel = document.getElementById('intervalLabel');
+  var keyLenSelect = document.getElementById('keyLenSelect');
+  var intervalInput = document.getElementById('intervalInput');
+  var rotateNowBtn = document.getElementById('rotateNowBtn');
+  var peerKeyInput = document.getElementById('peerKeyInput');
+  var connectBtn = document.getElementById('connectBtn');
+  var disconnectBtn = document.getElementById('disconnectBtn');
+  var connStatus = document.getElementById('connStatus');
   var messagesEl = document.getElementById('messages');
   var msgInput = document.getElementById('msgInput');
   var sendBtn = document.getElementById('sendBtn');
 
-  function setStatus(text, type) {
-    statusLabel.textContent = text;
-    statusLabel.className = 'status' + (type ? ' ' + type : '');
+  function defaultIntervalFor(len){
+    if (len === 8) return 30;
+    if (len === 16) return 60;
+    return 120;
   }
 
-  function scrollBottom() {
+  function randomKey(len){
+    var arr = new Uint8Array(len);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (var i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    var s = '';
+    for (var i = 0; i < len; i++) s += KEY_CHARS[arr[i] % KEY_CHARS.length];
+    return s;
+  }
+
+  function validKeyFormat(k){
+    if (!/^[A-Za-z0-9]+$/.test(k)) return false;
+    return k.length === 8 || k.length === 16 || k.length === 32;
+  }
+
+  function setStatus(text, type){
+    connStatus.textContent = text;
+    connStatus.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function scrollBottom(){
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  function addMessage(text, mine, pending) {
+  function addMessage(text, mine, pending){
     var div = document.createElement('div');
     div.className = 'msg ' + (mine ? 'mine' : 'other') + (pending ? ' pending' : '');
     div.textContent = text + (pending ? ' ⏳' : '');
@@ -260,7 +342,7 @@ button:active{transform:scale(.97)}
     return div;
   }
 
-  function addSystem(text) {
+  function addSystem(text){
     var div = document.createElement('div');
     div.className = 'msg system';
     div.textContent = text;
@@ -268,142 +350,255 @@ button:active{transform:scale(.97)}
     scrollBottom();
   }
 
-  function clearTimers() {
-    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  function updateKeyMeta(){
+    keyLenLabel.textContent = String(keyLen);
+    intervalLabel.textContent = String(rotateInterval);
+    intervalInput.value = String(rotateInterval);
+    keyLenSelect.value = String(keyLen);
+  }
+
+  function updateKeyCountdown(){
+    var remain = Math.max(0, nextRotateAt - Date.now());
+    keyCountdown.textContent = Math.ceil(remain / 1000) + ' 秒';
+  }
+
+  function destroyWaitPeer(){
+    if (waitPeer) {
+      try { waitPeer.destroy(); } catch(e){}
+      waitPeer = null;
+    }
+  }
+
+  function createWaitPeer(){
+    destroyWaitPeer();
+    var id = PREFIX + myKey;
+    var p = new Peer(id, {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+    waitPeer = p;
+
+    p.on('open', function(){
+      if (waitPeer === p && !isConnected) {
+        setStatus('等待连接', 'wait');
+      }
+    });
+
+    p.on('connection', function(c){
+      if (conn) {
+        try { c.close(); } catch(e){}
+        return;
+      }
+      if (waitPeer === p) waitPeer = null;
+      activePeer = p;
+      setupConnection(c, false);
+    });
+
+    p.on('error', function(err){
+      if (waitPeer !== p) return;
+      if (err.type === 'unavailable-id') {
+        setTimeout(function(){
+          if (waitPeer === p) {
+            myKey = randomKey(keyLen);
+            myKeyInput.value = myKey;
+            createWaitPeer();
+          }
+        }, 0);
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        setStatus('信令异常，重试中…', 'warn');
+      }
+    });
+  }
+
+  function rotateKey(){
+    myKey = randomKey(keyLen);
+    myKeyInput.value = myKey;
+    nextRotateAt = Date.now() + rotateInterval * 1000;
+    createWaitPeer();
+    updateKeyCountdown();
+  }
+
+  function clearGrace(){
     if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
-    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    if (graceCountdownTimer) { clearInterval(graceCountdownTimer); graceCountdownTimer = null; }
+    graceEndAt = 0;
   }
 
-  function cleanup() {
-    clearTimers();
-    if (conn) { try { conn.close(); } catch(e){} conn = null; }
-    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
-    isConnected = false;
-    everConnected = false;
-    role = null;
-    pendingMessages = [];
-  }
-
-  function leave() {
-    cleanup();
-    chatView.hidden = true;
-    entryView.hidden = false;
-    messagesEl.innerHTML = '';
-    msgInput.value = '';
-    roomInput.value = '';
-    room = '';
-    roomLabel.textContent = '';
-    setStatus('初始化…', '');
-  }
-
-  function formatRemain(ms) {
+  function formatRemain(ms){
     var s = Math.max(0, Math.ceil(ms / 1000));
     var m = Math.floor(s / 60);
     var r = s % 60;
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
   }
 
-  function startGracePeriod() {
-    if (graceTimer) return;
-    graceEndTime = Date.now() + GRACE_MS;
-    addSystem('对方已离开，5 分钟内可重连');
-    function tick() {
-      var remain = graceEndTime - Date.now();
+  function startGrace(){
+    clearGrace();
+    graceEndAt = Date.now() + GRACE_MS;
+    addSystem('对方已断开，5 分钟内输入新密钥可重连');
+    function tick(){
+      var remain = graceEndAt - Date.now();
       if (remain <= 0) {
-        clearTimers();
+        clearGrace();
         alert('对方离开超过 5 分钟，连接已关闭');
-        leave();
+        resetSession(false);
         return;
       }
       setStatus('等待重连 ' + formatRemain(remain), 'wait');
     }
     tick();
-    countdownTimer = setInterval(tick, 1000);
+    graceCountdownTimer = setInterval(tick, 1000);
     graceTimer = setTimeout(function(){
-      clearTimers();
+      clearGrace();
       alert('对方离开超过 5 分钟，连接已关闭');
-      leave();
+      resetSession(false);
     }, GRACE_MS);
   }
 
-  function clearGracePeriod() {
-    if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
-    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  function cleanupConnection(){
+    if (conn) { try { conn.close(); } catch(e){} conn = null; }
+    if (activePeer) { try { activePeer.destroy(); } catch(e){} activePeer = null; }
+    if (dialPeer) { try { dialPeer.destroy(); } catch(e){} dialPeer = null; }
+    isConnected = false;
+    everConnected = false;
+    pendingMessages = [];
+    clearGrace();
   }
 
-  function setupConnection(c) {
+  function resetSession(regenerateKey){
+    cleanupConnection();
+    messagesEl.innerHTML = '';
+    msgInput.value = '';
+    setStatus('未连接', '');
+    if (regenerateKey) {
+      rotateKey();
+    } else {
+      rotateKey();
+    }
+  }
+
+  function setupConnection(c, isDialer){
     conn = c;
 
-    conn.on('open', function(){
+    c.on('open', function(){
+      if (conn !== c) return;
       isConnected = true;
       everConnected = true;
-      clearGracePeriod();
+      clearGrace();
       setStatus('已连接', 'ok');
       addSystem('已连接对方');
+      rotateKey();
       flushPending();
       msgInput.focus();
     });
 
-    conn.on('data', function(data){
+    c.on('data', function(data){
       if (data && typeof data.text === 'string') {
         addMessage(data.text, false);
       }
     });
 
-    conn.on('close', function(){
-      if (conn === c) conn = null;
+    c.on('close', function(){
+      if (conn !== c) return;
+      conn = null;
       isConnected = false;
+      if (activePeer) { try { activePeer.destroy(); } catch(e){} activePeer = null; }
+      if (dialPeer) { try { dialPeer.destroy(); } catch(e){} dialPeer = null; }
       if (everConnected) {
-        startGracePeriod();
-        scheduleReconnect();
+        startGrace();
       } else {
-        setStatus('等待对方加入…', 'wait');
+        setStatus('未连接', '');
       }
     });
 
-    conn.on('error', function(err){
+    c.on('error', function(err){
       console.error('conn error:', err);
     });
   }
 
-  function trySend(text, el) {
-    if (conn && isConnected) {
-      try {
-        conn.send({ text: text });
-        if (el) {
-          el.textContent = text;
-          el.classList.remove('pending');
-        }
-        return true;
-      } catch(e) {
-        return false;
-      }
+  function connectToPeer(targetKey){
+    if (isConnected) {
+      addSystem('当前已有连接，请先断开');
+      return;
     }
-    return false;
+    targetKey = targetKey.trim();
+    if (!validKeyFormat(targetKey)) {
+      alert('密钥格式不正确：应为 8 / 16 / 32 位数字或大小写字母');
+      return;
+    }
+    if (dialPeer) {
+      try { dialPeer.destroy(); } catch(e){}
+      dialPeer = null;
+    }
+    setStatus('正在连接…', 'wait');
+    var dp = new Peer({
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+    dialPeer = dp;
+
+    dp.on('open', function(){
+      if (dialPeer !== dp) return;
+      var c = dp.connect(PREFIX + targetKey, { reliable: true });
+      activePeer = dp;
+      setupConnection(c, true);
+    });
+
+    dp.on('error', function(err){
+      if (dialPeer !== dp) return;
+      if (err.type === 'peer-unavailable') {
+        setStatus('密钥无效或对方已更新', 'err');
+        addSystem('连接失败：密钥无效或对方已更新，请输入对方当前密钥');
+      } else {
+        setStatus('连接失败：' + err.type, 'err');
+        addSystem('连接失败：' + err.type);
+      }
+      try { dp.destroy(); } catch(e){}
+      if (dialPeer === dp) dialPeer = null;
+    });
   }
 
-  function queuePending(text) {
+  function trySend(text, el){
+    if (!conn || !isConnected) return false;
+    try {
+      conn.send({ text: text });
+      if (el) {
+        el.textContent = text;
+        el.classList.remove('pending');
+      }
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  function queuePending(text){
     var el = addMessage(text, true, true);
     pendingMessages.push({ text: text, el: el });
     if (!isConnected) {
-      setStatus('对方不在线，消息已暂存', 'warn');
+      setStatus('未连接，消息已暂存', 'warn');
     }
   }
 
-  function flushPending() {
+  function flushPending(){
     if (!isConnected) return;
     var list = pendingMessages.slice();
     pendingMessages = [];
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       var ok = trySend(item.text, item.el);
-      if (!ok) {
-        pendingMessages.push(item);
-      }
+      if (!ok) pendingMessages.push(item);
     }
   }
 
-  function sendMessage() {
+  function sendMessage(){
     var text = msgInput.value.trim();
     if (!text) return;
     msgInput.value = '';
@@ -422,143 +617,99 @@ button:active{transform:scale(.97)}
     }
   }
 
-  function scheduleReconnect() {
-    if (role !== 'client') return;
-    if (retryTimer) return;
-    retryTimer = setTimeout(function(){
-      retryTimer = null;
-      connectClient();
-    }, RETRY_MS);
-  }
-
-  function connectClient() {
-    if (isConnected) return;
-    if (!room) return;
-
-    var hostId = 'whlt-' + room + '-host';
-
-    if (peer) {
-      try { peer.destroy(); } catch(e){}
-      peer = null;
+  function copyKey(){
+    if (!myKey) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(myKey).then(function(){
+        addSystem('已复制我的密钥');
+      }).catch(function(){
+        fallbackCopy(myKey);
+      });
+    } else {
+      fallbackCopy(myKey);
     }
-
-    peer = new Peer({
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      }
-    });
-
-    peer.on('open', function(){
-      if (isConnected) return;
-      var c = peer.connect(hostId, { reliable: true });
-      setupConnection(c);
-    });
-
-    peer.on('error', function(err){
-      if (err.type === 'peer-unavailable') {
-        if (everConnected) {
-          startGracePeriod();
-        } else {
-          setStatus('等待对方上线…', 'wait');
-        }
-        scheduleReconnect();
-      } else if (err.type === 'network' || err.type === 'server-error') {
-        setStatus('信令服务器异常，重试中…', 'warn');
-        scheduleReconnect();
-      } else {
-        setStatus('连接失败：' + err.type, 'err');
-        scheduleReconnect();
-      }
-    });
-
-    peer.on('disconnected', function(){
-      if (!isConnected) {
-        setStatus('信令断开，重试中…', 'warn');
-        scheduleReconnect();
-      }
-    });
   }
 
-  function tryHost() {
-    var hostId = 'whlt-' + room + '-host';
-
-    peer = new Peer(hostId, {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      }
-    });
-
-    peer.on('open', function(){
-      role = 'host';
-      setStatus('等待对方加入…', 'wait');
-      addSystem('房间已就绪，等待对方输入相同房间号进入；可先发送消息，对方上线后自动送达');
-    });
-
-    peer.on('connection', function(c){
-      if (conn && isConnected) {
-        try { c.close(); } catch(e){}
-        return;
-      }
-      setupConnection(c);
-    });
-
-    peer.on('error', function(err){
-      if (err.type === 'unavailable-id') {
-        try { peer.destroy(); } catch(e){}
-        peer = null;
-        role = 'client';
-        connectClient();
-      } else if (err.type === 'network' || err.type === 'server-error') {
-        setStatus('信令服务器异常', 'err');
-        addSystem('信令服务器连接失败，请检查网络或稍后重试');
-      } else {
-        setStatus('错误：' + err.type, 'err');
-        addSystem('错误：' + err.type);
-      }
-    });
-  }
-
-  function enterRoom() {
-    var r = roomInput.value.trim();
-    if (!r) {
-      alert('请输入房间号');
-      return;
+  function fallbackCopy(str){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      addSystem('已复制我的密钥');
+    } catch(e) {
+      alert('复制失败，请手动选择复制');
     }
-    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(r)) {
-      alert('房间号只能包含字母、数字、短横线和下划线，1-40 位');
-      return;
-    }
-
-    room = r;
-    roomLabel.textContent = r;
-    entryView.hidden = true;
-    chatView.hidden = false;
-    messagesEl.innerHTML = '';
-    pendingMessages = [];
-    everConnected = false;
-    clearTimers();
-    addSystem('正在创建房间…');
-    setStatus('连接中…', 'wait');
-
-    tryHost();
   }
 
-  enterBtn.addEventListener('click', enterRoom);
-  roomInput.addEventListener('keydown', function(e){
-    if (e.key === 'Enter') enterRoom();
+  function tickKey(){
+    var remain = nextRotateAt - Date.now();
+    if (remain <= 0) {
+      rotateKey();
+    } else {
+      updateKeyCountdown();
+    }
+  }
+
+  function init(){
+    updateKeyMeta();
+    rotateKey();
+    keyTickTimer = setInterval(tickKey, 1000);
+  }
+
+  keyLenSelect.addEventListener('change', function(){
+    keyLen = parseInt(this.value, 10);
+    rotateInterval = defaultIntervalFor(keyLen);
+    updateKeyMeta();
+    rotateKey();
   });
+
+  intervalInput.addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    if (isNaN(v)) v = defaultIntervalFor(keyLen);
+    v = Math.max(10, Math.min(180, v));
+    this.value = v;
+    rotateInterval = v;
+    intervalLabel.textContent = String(v);
+    rotateKey();
+  });
+
+  rotateNowBtn.addEventListener('click', function(){
+    rotateKey();
+    addSystem('已立即更新密钥');
+  });
+
+  copyKeyBtn.addEventListener('click', copyKey);
+
+  connectBtn.addEventListener('click', function(){
+    connectToPeer(peerKeyInput.value);
+  });
+
+  peerKeyInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') connectToPeer(peerKeyInput.value);
+  });
+
+  disconnectBtn.addEventListener('click', function(){
+    resetSession(true);
+    addSystem('已断开连接');
+  });
+
   sendBtn.addEventListener('click', sendMessage);
   msgInput.addEventListener('keydown', function(e){
     if (e.key === 'Enter') sendMessage();
   });
-  leaveBtn.addEventListener('click', leave);
-  window.addEventListener('beforeunload', cleanup);
+
+  window.addEventListener('beforeunload', function(){
+    cleanupConnection();
+    if (waitPeer) { try { waitPeer.destroy(); } catch(e){} }
+    if (keyTickTimer) clearInterval(keyTickTimer);
+  });
+
+  init();
 })();
 </script>
 </body>
