@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"loop":false,"stop":true,"title":"系统停服测试","time":"2026-12-27 09:08","text":""};
+window.__NOTICE__={"enabled":true,"loop":false,"stop":false,"title":"系统通知","time":"2026-12-27 09:16","text":"已于刚才完成停服测试"};
