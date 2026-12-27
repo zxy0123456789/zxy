@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"title":"紧急通知","time":"2026-12-26 20:08","text":"由于不可抗力影响，新的更新将于2026年12月24日7点之后发布，如在更新前有任何BUG先不要反馈"};
+window.__NOTICE__={"enabled":true,"loop":true,"title":"更新通知","time":"2026-12-27 08:17","text":"本次发布了一个包含2个新大功能的更新"};
