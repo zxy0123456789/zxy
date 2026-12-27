@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"loop":true,"title":"更新通知","time":"2026-12-27 08:17","text":"本次发布了一个包含2个新大功能的更新"};
+window.__NOTICE__={"enabled":true,"loop":false,"stop":true,"title":"系统停服测试","time":"2026-12-27 09:08","text":""};
