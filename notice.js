@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"loop":true,"stop":false,"title":"系统通知","time":"2026-12-27 10:01","text":"将于2026年12月27日10：30停服，恢复时间大约于当日12时"};
+window.__NOTICE__={"enabled":true,"loop":true,"stop":false,"title":"系统通知","time":"2026-12-27 10:01","text":"注意还有5分钟停服，所有用户请自行安排时间，防止数据丢失，感谢配合"};
