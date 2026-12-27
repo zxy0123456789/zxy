@@ -186,7 +186,7 @@
       return;
     }
 
-    var remain = 90;
+    var remain = 60;
     var box = createRunningPopup();
     function render(){
       box.textContent = '系统将在 ' + remain + ' 秒后进入停服更新，目前暂停服务，请及时保存操作';
