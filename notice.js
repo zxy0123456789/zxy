@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"loop":false,"stop":false,"title":"服务恢复公告","time":"2026-12-27 12:00","text":"本次1个半小时的停服结束了，可以正常使用了"};
+window.__NOTICE__={"enabled":true,"loop":false,"stop":ture,"title":"服务恢复公告","time":"2026-12-27 12:00","text":"本次1个半小时的停服结束了，可以正常使用了"};
