@@ -22,11 +22,29 @@
 
   function parseNotice(text){
     try {
-      var t = text.trim();
-      if (t.indexOf('window.__NOTICE__=') === 0) t = t.slice('window.__NOTICE__='.length);
-      var semi = t.indexOf(';');
-      if (semi >= 0) t = t.slice(0, semi);
-      return JSON.parse(t);
+      if (!text) return null;
+      var idx = text.indexOf('window.__NOTICE__');
+      if (idx === -1) return null;
+      var start = text.indexOf('{', idx);
+      if (start === -1) return null;
+      var depth = 0, inStr = false, esc = false, end = -1;
+      for (var i = start; i < text.length; i++) {
+        var ch = text[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') inStr = false;
+        } else {
+          if (ch === '"') inStr = true;
+          else if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) { end = i; break; }
+          }
+        }
+      }
+      if (end === -1) return null;
+      return JSON.parse(text.slice(start, end + 1));
     } catch(e) {
       return null;
     }
@@ -182,12 +200,10 @@
   }
 
   function startStopCountdown(mode){
-    if (window.__stopTriggered) return;
-    window.__stopTriggered = true;
+    if (stopTriggered) return;
     stopTriggered = true;
 
     document.title = '停服维护中';
-
     hideNoticeOnly();
 
     if (pollTimer) {
@@ -262,7 +278,7 @@
   }
 
   function fetchNotice(isFirst){
-    if (window.__stopTriggered) return;
+    if (stopTriggered) return;
     fetch('../notice.js?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r){
         if (!r.ok) throw new Error('bad');
@@ -280,7 +296,7 @@
 
   fetchNotice(true);
   pollTimer = setInterval(function(){
-    if (window.__stopTriggered) {
+    if (stopTriggered) {
       clearInterval(pollTimer);
       pollTimer = null;
       return;
