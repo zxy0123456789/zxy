@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":false,"loop":false,"stop":true,"title":"","time":"","text":""};if(window.__NOTICE__&&window.__NOTICE__.stop){try{document.title="停服维护中";}catch(e){}}
+window.__NOTICE__={"enabled":false,"loop":false,"stop":false,"title":"","time":"","text":""};if(window.__NOTICE__&&window.__NOTICE__.stop){try{document.title="停服维护中";}catch(e){}}
