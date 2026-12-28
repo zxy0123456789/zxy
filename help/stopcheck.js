@@ -145,11 +145,22 @@
     ov.style.cssText =
       'position:fixed;inset:0;z-index:99999;background:#0f1722;color:#fff;' +
       'display:flex;flex-direction:column;align-items:center;justify-content:center;' +
-      'gap:18px;text-align:center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+      'gap:16px;text-align:center;padding:24px;overflow:auto;' +
+      'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+
+    var msgLine = message
+      ? '<div style="font-size:15px;opacity:.9;margin-top:2px;">' + message + '</div>'
+      : '';
+
     ov.innerHTML =
-      '<div style="font-size:clamp(30px,8vw,68px);font-weight:800;letter-spacing:6px;line-height:1.25;">正在停服更新</div>' +
-      '<div style="font-size:clamp(30px,8vw,68px);font-weight:800;letter-spacing:6px;line-height:1.25;">目前暂停服务</div>' +
-      (message ? '<div style="font-size:15px;opacity:.9;margin-top:6px;">' + message + '</div>' : '');
+      '<div style="font-size:clamp(26px,6vw,58px);font-weight:800;letter-spacing:5px;line-height:1.25;">正在停服更新</div>' +
+      '<div style="font-size:clamp(26px,6vw,58px);font-weight:800;letter-spacing:5px;line-height:1.25;">目前暂停服务</div>' +
+      '<div style="margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:10px;">' +
+        '<img src="../wx.jpg" alt="联系我们" style="width:min(360px,76vw);max-height:46vh;object-fit:contain;background:#fff;padding:10px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.45);">' +
+        '<div style="font-size:.85rem;color:#c7d5e8;opacity:.85;letter-spacing:1px;">扫码联系我们</div>' +
+      '</div>' +
+      msgLine;
+
     document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
     return ov;
@@ -186,7 +197,7 @@
       return;
     }
 
-    var remain = 60;
+    var remain = 90;
     var box = createRunningPopup();
     function render(){
       box.textContent = '系统将在 ' + remain + ' 秒后进入停服更新，目前暂停服务，请及时保存操作';
