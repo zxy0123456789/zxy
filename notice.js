@@ -1,1 +1,1 @@
-window.__NOTICE__={"enabled":true,"loop":false,"stop":false,"title":"欢迎新用户","time":"2026-12-27 12:00","text":"欢迎新用户使用本站，如有bug反馈或新功能设想，反馈微信https://zxy.runs-on.dev/wx.jpg"};
+window.__NOTICE__={"enabled":false,"loop":false,"stop":true,"title":"","time":"","text":""};if(window.__NOTICE__&&window.__NOTICE__.stop){try{document.title="停服维护中";}catch(e){}}

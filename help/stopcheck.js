@@ -2,6 +2,7 @@
   var SEEN_KEY = 'notice_seen_ver';
   var POLL_MS = 10000;
   var CLOSE_SECONDS = 10;
+  var origTitle = document.title || '';
 
   var currentVer = '';
   var shownForThisPage = false;
@@ -23,7 +24,8 @@
     try {
       var t = text.trim();
       if (t.indexOf('window.__NOTICE__=') === 0) t = t.slice('window.__NOTICE__='.length);
-      if (t.endsWith(';')) t = t.slice(0, -1);
+      var semi = t.indexOf(';');
+      if (semi >= 0) t = t.slice(0, semi);
       return JSON.parse(t);
     } catch(e) {
       return null;
@@ -184,6 +186,8 @@
     window.__stopTriggered = true;
     stopTriggered = true;
 
+    document.title = '停服维护中';
+
     hideNoticeOnly();
 
     if (pollTimer) {
@@ -220,6 +224,10 @@
     if (n.stop) {
       startStopCountdown(isFirst ? 'initial' : 'running');
       return;
+    }
+
+    if (document.title === '停服维护中' && origTitle) {
+      document.title = origTitle;
     }
 
     if (!n.enabled) return;
@@ -262,6 +270,9 @@
       })
       .then(function(txt){
         var n = parseNotice(txt);
+        if (n && n.stop) {
+          document.title = '停服维护中';
+        }
         handleNoticeData(n, isFirst);
       })
       .catch(function(){});
